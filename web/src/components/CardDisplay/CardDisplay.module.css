@@ -38,18 +38,18 @@
         .cardbox-grid__card-item--input {
             border-width: 2px;
             border-style: dashed;
-            border-color: color-mix(in srgb, gray 60%, transparent);
+            border-color: var(--color-neutral-500);
             border-radius: 4.75%;
 
             font-family: var(--font-family-mono);
             text-align: center;
-            color: gray;
+            color: var(--color-neutral-500);
 
             transition: border-color 200ms ease-out, color 200ms ease-out, transform 200ms ease-out;
 
             &:hover {
-                border-color: color-mix(in srgb, var(--color-primary) 60%, transparent);
-                color: var(--color-primary);
+                border-color: var(--color-primary-600);
+                color: var(--color-primary-600);
             }
         }
     }

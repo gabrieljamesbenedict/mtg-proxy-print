@@ -1,8 +1,9 @@
 .root-container {
 
-    .control-bar-contatiner {
+    .control-bar-container {
 
-        background-color: var(--color-surface);
+        color: var(--color-primary-900);
+        background-color: var(--color-neutral-100);
 
     }
 

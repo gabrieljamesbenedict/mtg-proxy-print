@@ -1,6 +1,6 @@
 .root-container {
 
-    background-color: var(--color-primary);
+    background-color: var(--color-primary-500);
 
     .header {
         margin: 0 10vw;
@@ -11,7 +11,7 @@
         align-items: center;
 
         font-family: var(--font-family-sans);
-        color: var(--color-background);
+        color: var(--color-neutral-50);
 
         .header__navigation-bar {
             .navigation-bar__list {
@@ -25,9 +25,9 @@
                     padding: 0.5rem 1rem;
 
                     border-radius: 999px;
-
+                    
                     &:hover {
-                        background-color: var(--color-primary-hover);
+                        background-color: var(--color-primary-600);
                     }
                 }
             }
