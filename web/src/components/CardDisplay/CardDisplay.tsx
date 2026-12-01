@@ -1,4 +1,4 @@
-import type { ScryfallCard } from "../service/scryfall";
+import type { ScryfallCard } from "../../service/scryfall";
 import styles from "./CardDisplay.module.css"
 
 interface CardDisplayProps {
