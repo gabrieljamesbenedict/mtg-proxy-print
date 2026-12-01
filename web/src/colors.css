@@ -1,0 +1,73 @@
+:root {
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+    --color-primary-950: #172554;
+    
+    --color-neutral-50: #f5f7fa;
+    --color-neutral-100: #ebeef3;
+    --color-neutral-200: #d2dae5;
+    --color-neutral-300: #aabacf;
+    --color-neutral-400: #7d96b3;
+    --color-neutral-500: #5c799b;
+    --color-neutral-600: #4f698c;
+    --color-neutral-700: #3c4e68;
+    --color-neutral-800: #344358;
+    --color-neutral-900: #2f3a4b;
+    --color-neutral-950: #1f2632;
+    
+    --color-error-50: #fff1f2;
+    --color-error-100: #ffe4e5;
+    --color-error-200: #ffccd1;
+    --color-error-300: #fea3ac;
+    --color-error-400: #fd6f81;
+    --color-error-500: #f63c58;
+    --color-error-600: #e31b43;
+    --color-error-700: #c01037;
+    --color-error-800: #a11035;
+    --color-error-900: #891234;
+    --color-error-950: #4d0417;
+    
+    --color-warning-50: #fefaec;
+    --color-warning-100: #fdf0c8;
+    --color-warning-200: #fae08d;
+    --color-warning-300: #f7ca52;
+    --color-warning-400: #f6bb3c;
+    --color-warning-500: #ef9411;
+    --color-warning-600: #d36f0c;
+    --color-warning-700: #af4e0e;
+    --color-warning-800: #8e3c12;
+    --color-warning-900: #753212;
+    --color-warning-950: #431805;
+    
+    --color-success-50: #eefff3;
+    --color-success-100: #d8ffe5;
+    --color-success-200: #b4fece;
+    --color-success-300: #79fca8;
+    --color-success-400: #38f07b;
+    --color-success-500: #11ef62;
+    --color-success-600: #05b445;
+    --color-success-700: #088d39;
+    --color-success-800: #0d6e32;
+    --color-success-900: #0c5b2b;
+    --color-success-950: #003315;
+    
+    --color-info-50: #ecfdff;
+    --color-info-100: #cef8ff;
+    --color-info-200: #a4effd;
+    --color-info-300: #65e1fb;
+    --color-info-400: #0fc6f0;
+    --color-info-500: #03add7;
+    --color-info-600: #0689b4;
+    --color-info-700: #0c6e92;
+    --color-info-800: #145976;
+    --color-info-900: #154a64;
+    --color-info-950: #073045;
+}

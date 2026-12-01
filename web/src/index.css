@@ -1,29 +1,18 @@
-:root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-active: #1e40af;
-  --color-background: #f8fafc;
-  --color-text: #0f172a;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-shadow: rgba(15, 23, 42, 0.1);
-  --color-shadow-strong: rgba(15, 23, 42, 0.15);
+@import url("./colors.css");
+@import url("./fonts.css");
 
-  --font-family-sans: "Inter", system-ui, sans-serif;
-  --font-family-mono: ui-monospace, "Consolas", monospace;
-  
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-bold: 700;
-}
-
-* {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 body {
-  background-color: var(--color-background);
+  background-color: var(--color-neutral-50);
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-sans);
 }
 
 a {
