@@ -1,14 +1,33 @@
+import { mapToLocalModel } from "../../service/mtg";
+import type { ScryfallCard } from "../../service/scryfall";
 import styles from "./ControlBar.module.css"
 
-const ControlBar = () => {
+interface ControlBarProps {
+    cardList: ScryfallCard[];
+}
+
+const ControlBar = ( {cardList }: ControlBarProps) => {
     return (
         <>
             <div className={styles["root-container"]}>
                 <div className={styles["control-bar-container"]}>
-                    <h1>Control Board</h1>
-                    <p>Card Input</p>
-                    <p>Card List</p>
-                    <p>Idk other features</p>
+                    <div className={styles["control-bar__button-container"]}>
+                        <button className={styles["control-bar__button"]}>Add Card</button>
+                        <button className={styles["control-bar__button"]}>Import Deck</button>
+                    </div>
+                    <div>
+                        <p className={styles["control-bar__header"]}>Card List</p>
+                    </div>
+                    <div className={styles["control-bar__cardlist-container"]}>
+                        {mapToLocalModel(...cardList).map(card => (
+                            <div key={card.id} className={styles["control-bar__card-text"]}>
+                                <h1>{card.amount}x</h1>
+                                <p>{card.name}</p>
+                                <h2>({card.set.toUpperCase()})</h2>
+                                <h2>{card.collector_number.toUpperCase()}</h2>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </>

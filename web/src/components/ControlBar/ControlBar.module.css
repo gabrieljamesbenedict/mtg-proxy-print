@@ -2,8 +2,85 @@
 
     .control-bar-container {
 
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        padding: 0.5rem;
+
         color: var(--color-primary-900);
-        background-color: var(--color-neutral-100);
+        background-color: var(--color-neutral-50);
+
+        border: 1px solid var(--color-neutral-200);
+        border-radius: 10px;
+
+        box-shadow: 0 8px 16px var(--color-neutral-200);
+
+        .control-bar__header {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .control-bar__text {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .control-bar__button-container {
+
+            display: flex;
+            gap: 0.25rem;
+
+            .control-bar__button {
+                flex: 1 0 auto;
+
+                padding: 0.5rem 1rem;
+
+                border: 1px solid var(--color-neutral-200);
+                border-radius: max(0px, 10px - 0.5rem);
+
+                cursor: pointer;
+
+                transition: background-color 100ms;
+
+                &:hover {
+                    background-color: var(--color-primary-200);
+                }
+            }
+
+        }
+
+        .control-bar__cardlist-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .control-bar__card-text {
+
+            padding: 0.25rem 0.75rem;
+
+            display: flex;
+            justify-content: left;
+            gap: 0.25rem;
+            border-radius: 10px;
+            cursor: pointer;
+
+            h1 {
+                font-size: 1rem;
+                font-weight: 600;
+            }
+
+            h2 {
+                font-size: 1rem;
+                font-weight: 400;
+                font-style: italic;
+            }
+
+            &:hover {
+                background-color: var(--color-primary-200);
+            }
+        }
 
     }
 

@@ -25,7 +25,7 @@ const App = () => {
             <div className={styles["root-container"]}>
                 <Header/>
                 <div className={styles["body-container"]}>
-                    <ControlBar/>
+                    <ControlBar cardList={cardList}/>
                 </div>
             </div>
         </>
