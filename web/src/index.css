@@ -19,3 +19,9 @@ a {
   text-decoration: inherit;
   color: inherit;
 }
+
+button {
+  background: inherit;
+  border: inherit;
+  color: inherit;
+}
