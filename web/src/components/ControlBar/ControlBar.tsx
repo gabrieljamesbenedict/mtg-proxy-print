@@ -4,7 +4,7 @@ const ControlBar = () => {
     return (
         <>
             <div className={styles["root-container"]}>
-                <div className={styles["control-bar-contatiner"]}>
+                <div className={styles["control-bar-container"]}>
                     <h1>Control Board</h1>
                     <p>Card Input</p>
                     <p>Card List</p>
