@@ -2,8 +2,7 @@
 
     .control-bar-container {
 
-        max-height: 40vh;
-        overflow-y: auto;
+        max-height: 60vh;
 
         display: flex;
         flex-direction: column;
@@ -19,7 +18,14 @@
 
         box-shadow: 0 8px 16px var(--color-neutral-200);
 
-        overflow: scroll;
+        /* Hide scrollbars but keep scrolling functional */
+        overflow-y: auto;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* Internet Explorer 10+ */
+
+        &::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
 
         .control-bar__header {
             font-size: 1.2rem;
