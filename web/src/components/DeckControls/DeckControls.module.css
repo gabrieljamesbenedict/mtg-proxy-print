@@ -1,0 +1,117 @@
+.root-container {
+    width: 100%;
+    padding: 0 0.5rem;
+    color: var(--color-primary-900);
+    background-color: var(--color-neutral-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.deck-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 0;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 14rem;
+}
+
+.control-group__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-neutral-600);
+}
+
+.control-group__input {
+    padding: 0.5rem 0.75rem;
+
+    color: var(--color-neutral-900);
+    background-color: var(--color-neutral-100);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: max(0px, 10px - 0.5rem);
+
+    font-family: var(--font-family-sans);
+    font-size: 0.9rem;
+
+    transition: border-color 100ms, box-shadow 100ms;
+
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary-500);
+        box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+}
+
+.control-group__select {
+    padding: 0.5rem 0.75rem;
+
+    color: var(--color-neutral-900);
+    background-color: var(--color-neutral-100);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: max(0px, 10px - 0.5rem);
+
+    font-family: var(--font-family-sans);
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    transition: border-color 100ms, box-shadow 100ms;
+
+    &:focus {
+        outline: none;
+        border-color: var(--color-primary-500);
+        box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.control-group__button {
+    padding: 0.5rem 0.75rem;
+
+    border: 1px solid var(--color-neutral-200);
+    border-radius: max(0px, 10px - 0.5rem);
+
+    background-color: var(--color-neutral-100);
+    color: var(--color-neutral-700);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    transition: background-color 100ms, border-color 100ms;
+
+    &:hover {
+        background-color: var(--color-primary-200);
+        border-color: var(--color-primary-200);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.control-group__button--toggle {
+    padding: 0.5rem;
+    min-width: 2.2rem;
+    text-align: center;
+}
+
+@media (max-width: 48rem) {
+    .deck-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .control-group {
+        min-width: auto;
+        flex: 1;
+    }
+}

@@ -22,6 +22,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                 />
 
                 <div className={styles["deck-import__actions"]}>
+                    <button className={styles["button"]} type="button">Add Card</button>
                     <button className={styles["button"]} type="button">Import Deck</button>
                     <button className={`${styles["button"]} ${styles["button--primary"]}`} type="button">Export to PDF</button>
                 </div>
