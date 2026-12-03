@@ -1,8 +1,8 @@
-import type { ParsedIndentifier } from "./scryfall";
+import type { CardIdentifier } from "../model/ScryfallCard";
 
-export const parseCardList = (cardList: string): ParsedIndentifier[] => {
+export const parseCardList = (cardList: string): CardIdentifier[] => {
     const cardListArray = cardList.split("\n");
-    const cardIdentiferList: ParsedIndentifier[] = [];
+    const cardIdentiferList: CardIdentifier[] = [];
     for (const card of cardListArray) {
 
         let amount: number;
@@ -41,7 +41,7 @@ export const parseCardList = (cardList: string): ParsedIndentifier[] => {
         cardSet =               containsUselessData ? cardInfo[cardInfoSize-3] : cardInfo[cardInfoSize-2];
         cardCollectorNumber =   containsUselessData ? cardInfo[cardInfoSize-2] : cardInfo[cardInfoSize-1];
 
-        const cardIdentifier: ParsedIndentifier = {
+        const cardIdentifier: CardIdentifier = {
             name: cardName,
             set: cardSet.substring(1,cardSet.length-1).toLowerCase(),
             collector_number: cardCollectorNumber

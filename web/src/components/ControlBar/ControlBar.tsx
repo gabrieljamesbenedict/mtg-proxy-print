@@ -1,4 +1,4 @@
-import type { ScryfallCard } from "../../service/scryfall";
+import type { ScryfallCard } from "../../model/ScryfallCard";
 import styles from "./ControlBar.module.css"
 
 interface ControlBarProps {

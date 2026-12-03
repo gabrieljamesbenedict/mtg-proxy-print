@@ -3,7 +3,8 @@ import { useState } from "react";
 import Header from "./components/Header/Header";
 
 import styles from "./App.module.css"
-import { getCardCollection, type ScryfallCard } from "./service/scryfall";
+import { getCardCollection } from "./service/scryfall";
+import type { ScryfallCard } from "./model/ScryfallCard";
 
 import testDeckTxt from "./service/test_deck.txt?raw"
 import { parseCardList } from "./service/parser";
