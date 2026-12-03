@@ -1,5 +1,8 @@
 .root-container {
 
+    flex: 1;
+    min-height: 0;
+
     .cardbox-grid {
 
         /* margin: 0 10vw; */
@@ -7,6 +10,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
         gap: 0.5rem;
+        padding: 0.5rem 0;
 
         .cardbox-grid__card-item {
 
@@ -22,8 +26,6 @@
             transition: transform 200ms ease-out;
             cursor: pointer;
 
-            overflow: hidden;
-
             &:hover {
                 transform: translateY(-3px);
             }
@@ -36,6 +38,8 @@
         }
 
         .cardbox-grid__card-item--input {
+            overflow: visible;
+
             border-width: 2px;
             border-style: dashed;
             border-color: var(--color-neutral-500);
