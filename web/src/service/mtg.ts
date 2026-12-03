@@ -1,20 +1,21 @@
+import type { CardImageSet, MtgCard } from "../model/MtgCard";
 import type { ScryfallCard } from "./scryfall";
 
-export interface CardImageSet {
-    thumb?: string;
-    grid?: string;
-    display?: string;
-    png?: string;
-}
+// export interface CardImageSet {
+//     thumb?: string;
+//     grid?: string;
+//     display?: string;
+//     png?: string;
+// }
 
-export interface MtgCard {
-    amount: number;
-    id: string;
-    name: string;
-    set: string;
-    collector_number: string;
-    images: CardImageSet[];
-}
+// export interface MtgCard {
+//     amount: number;
+//     id: string;
+//     name: string;
+//     set: string;
+//     collector_number: string;
+//     images: CardImageSet[];
+// }
 
 const hasAnyImage = (img?: CardImageSet): boolean =>
     Boolean(img?.thumb || img?.grid || img?.display || img?.png);
