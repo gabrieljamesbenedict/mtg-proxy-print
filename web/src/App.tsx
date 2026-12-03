@@ -8,6 +8,7 @@ import { getCardCollection, type ScryfallCard } from "./service/scryfall";
 import testDeckTxt from "./service/test_deck.txt?raw"
 import { parseCardList } from "./service/parser";
 import ControlBar from "./components/ControlBar/ControlBar";
+import CardDisplay from "./components/CardDisplay/CardDisplay";
 
 const App = () => {
 
@@ -26,6 +27,7 @@ const App = () => {
                 <Header/>
                 <div className={styles["body-container"]}>
                     <ControlBar cardList={cardList}/>
+                    <CardDisplay cardDisplayList={cardList}/>
                 </div>
             </div>
         </>
