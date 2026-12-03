@@ -87,14 +87,24 @@ const DeckControls = ({
                             </option>
                         ))}
                     </select>
-                    <button
-                        className={`${styles["control-group__button"]} ${styles["control-group__button--toggle"]}`}
-                        type="button"
-                        onClick={() => setSortDir(sortDir === "asc" ? "desc" : "asc")}
-                        aria-label={`Sort direction: ${sortDir === "asc" ? "ascending" : "descending"}`}
-                    >
-                        {sortDir === "asc" ? "↑" : "↓"}
-                    </button>
+                    <div className={styles["control-group__direction-group"]}>
+                        <button
+                            className={`${styles["control-group__button"]} ${styles["control-group__button--active"]}`}
+                            type="button"
+                            onClick={() => setSortDir("asc")}
+                            aria-label="Sort ascending"
+                        >
+                            Ascending
+                        </button>
+                        <button
+                            className={`${styles["control-group__button"]} ${sortDir === "desc" ? styles["control-group__button--active"] : ""}`}
+                            type="button"
+                            onClick={() => setSortDir("desc")}
+                            aria-label="Sort descending"
+                        >
+                            Descending
+                        </button>
+                    </div>
                 </div>
 
                 <div className={styles["control-group"]}>
