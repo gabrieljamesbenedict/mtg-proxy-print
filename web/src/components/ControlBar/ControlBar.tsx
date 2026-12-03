@@ -8,7 +8,6 @@ interface ControlBarProps {
 
 const ControlBar = ( {cardList }: ControlBarProps) => {
 
-    const test = false;
 
     return (
         <>
@@ -19,44 +18,7 @@ const ControlBar = ( {cardList }: ControlBarProps) => {
                         <button className={styles["control-bar__button"]}>Import Deck</button>
                     </div>
                     <div>
-                        {
-                            test && (
-                                <p className={styles["control-bar__header"]}>Card List</p>
-                            )
-                            ||
-                            !test && (
-                                <>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                    <p className={styles["control-bar__header"]}>Card List</p>
-                                </>
-                            )
-                        }
+                        <p className={styles["control-bar__header"]}>Card List</p>
                     </div>
                     <div className={styles["control-bar__cardlist-container"]}>
                         {
