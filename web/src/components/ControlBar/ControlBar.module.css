@@ -2,6 +2,9 @@
 
     .control-bar-container {
 
+        max-height: 40vh;
+        overflow-y: auto;
+
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
@@ -15,6 +18,8 @@
         border-radius: 10px;
 
         box-shadow: 0 8px 16px var(--color-neutral-200);
+
+        overflow: scroll;
 
         .control-bar__header {
             font-size: 1.2rem;
