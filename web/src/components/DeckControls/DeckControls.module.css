@@ -15,6 +15,12 @@
 
     .control-group {
         display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .control-row {
+        display: flex;
         flex-direction: column;
         gap: 0.25rem;
     }
@@ -23,6 +29,7 @@
         font-size: 0.8rem;
         font-weight: 600;
         color: var(--color-neutral-600);
+        white-space: nowrap;
     }
 
     .control-group__input,

@@ -57,37 +57,39 @@ const DeckControls = ({
         <section className={styles["root-container"]} aria-label="Search, sort, and filter deck">
             <div className={styles["deck-controls"]}>
                 <div className={styles["control-group"]}>
-                    <label htmlFor="deck-search" className={styles["control-group__label"]}>
-                        Search
-                    </label>
-                    <input
-                        id="deck-search"
-                        className={styles["control-group__input"]}
-                        type="text"
-                        placeholder="Search cards by name..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        aria-label="Search cards"
-                    />
+                    <div className={styles["control-row"]}>
+                        <label htmlFor="deck-search" className={styles["control-group__label"]}>
+                            Search
+                        </label>
+                        <input
+                            id="deck-search"
+                            className={styles["control-group__input"]}
+                            type="text"
+                            placeholder="Search cards by name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            aria-label="Search cards"
+                        />
+                    </div>
                 </div>
 
                 <div className={styles["control-group"]}>
-                    <label htmlFor="deck-sort" className={styles["control-group__label"]}>
-                        Sort by
-                    </label>
-                    <select
-                        id="deck-sort"
-                        className={styles["control-group__select"]}
-                        value={sortField}
-                        onChange={(e) => setSortField(e.target.value as SortField)}
-                    >
-                        {SORT_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                    <div className={styles["control-group__direction-group"]}>
+                    <div className={styles["control-row"]}>
+                        <label htmlFor="deck-sort" className={styles["control-group__label"]}>
+                            Sort by
+                        </label>
+                        <select
+                            id="deck-sort"
+                            className={styles["control-group__select"]}
+                            value={sortField}
+                            onChange={(e) => setSortField(e.target.value as SortField)}
+                        >
+                            {SORT_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </option>
+                            ))}
+                        </select>
                         <button
                             className={`${styles["control-group__button"]} ${styles["control-group__button--active"]}`}
                             type="button"
@@ -108,34 +110,36 @@ const DeckControls = ({
                 </div>
 
                 <div className={styles["control-group"]}>
-                    <label htmlFor="deck-filter-field" className={styles["control-group__label"]}>
-                        Filter by
-                    </label>
-                    <select
-                        id="deck-filter-field"
-                        className={styles["control-group__select"]}
-                        value={filterField}
-                        onChange={(e) => setFilterField(e.target.value as FilterField)}
-                    >
-                        {FILTER_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        id="deck-filter-value"
-                        className={styles["control-group__select"]}
-                        value={filterValue}
-                        disabled={filterField === "none"}
-                        onChange={(e) => setFilterValue(e.target.value)}
-                    >
-                        {getFilterOptions().map((opt) => (
-                            <option key={opt} value={opt}>
-                                {opt}
-                            </option>
-                        ))}
-                    </select>
+                    <div className={styles["control-row"]}>
+                        <label htmlFor="deck-filter-field" className={styles["control-group__label"]}>
+                            Filter by
+                        </label>
+                        <select
+                            id="deck-filter-field"
+                            className={styles["control-group__select"]}
+                            value={filterField}
+                            onChange={(e) => setFilterField(e.target.value as FilterField)}
+                        >
+                            {FILTER_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            id="deck-filter-value"
+                            className={styles["control-group__select"]}
+                            value={filterValue}
+                            disabled={filterField === "none"}
+                            onChange={(e) => setFilterValue(e.target.value)}
+                        >
+                            {getFilterOptions().map((opt) => (
+                                <option key={opt} value={opt}>
+                                    {opt}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
 
                 <button
