@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTG Proxy Print — POC</title>
+    <style>
+        /* Design tokens matching existing codebase */
+        :root {
+            --color-primary-50: #eff6ff;
+            --color-primary-100: #dbeafe;
+            --color-primary-200: #bfdbfe;
+            --color-primary-500: #3b82f6;
+            --color-primary-600: #2563eb;
+            --color-neutral-50: #f5f7fa;
+            --color-neutral-100: #ebeef3;
+            --color-neutral-200: #d2dae5;
+            --color-neutral-500: #5c799b;
+            --color-neutral-900: #2f3a4b;
+            --color-error-500: #f63c58;
+            --color-success-500: #11ef62;
+
+            --font-family-sans: "Inter", system-ui, sans-serif;
+            --font-family-mono: ui-monospace, "Consolas", monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-neutral-100);
+            color: var(--color-neutral-900);
+            font-family: var(--font-family-sans);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--color-primary-500);
+            height: 4rem;
+            margin: 0 10vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-neutral-50);
+            font-family: var(--font-family-sans);
+        }
+
+        .header__title-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .header__navigation-bar .navigation-bar__list {
+            display: flex;
+            flex-direction: row;
+            list-style: none;
+            gap: 0.5rem;
+        }
+
+        .header__navigation-bar .list__item {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .header__navigation-bar .list__item:hover {
+            background-color: var(--color-primary-600);
+        }
+
+        .header__navigation-bar .list__item a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Main layout — vertically stacked */
+        .root-container {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 1rem;
+            height: 100vh;
+            max-height: 100vh;
+        }
+
+        .body-container {
+            margin: 0 10vw;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow: hidden;
+        }
+
+        /* ControlBar */
+        .control-bar-root {
+            background-color: var(--color-neutral-50);
+            border: 1px solid var(--color-neutral-200);
+            border-radius: 10px;
+            box-shadow: 0 8px 16px var(--color-neutral-200);
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+
+        .control-bar__button-container {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .control-bar__button {
+            flex: 1 0 auto;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--color-neutral-200);
+            border-radius: max(0px, 10px - 0.5rem);
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: background-color 100ms;
+        }
+
+        .control-bar__button:hover {
+            background-color: var(--color-primary-200);
+        }
+
+        .control-bar__button--primary {
+            background-color: var(--color-primary-500);
+            border-color: var(--color-primary-500);
+            color: var(--color-neutral-50);
+        }
+
+        .control-bar__button--primary:hover {
+            background-color: var(--color-primary-600);
+        }
+
+        .control-bar__button--danger {
+            background-color: transparent;
+            border-color: var(--color-error-500);
+            color: var(--color-error-500);
+        }
+
+        .control-bar__button--danger:hover {
+            background-color: var(--color-error-50);
+        }
+
+        .control-bar__header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-primary-900);
+        }
+
+        .control-bar__section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-bar__row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-bar__label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-neutral-600);
+            white-space: nowrap;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 0.4rem 0.6rem;
+            border: 1px solid var(--color-neutral-300);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            background: #fff;
+            color: var(--color-neutral-900);
+            min-width: 140px;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--color-primary-500);
+        }
+
+        textarea {
+            padding: 0.5rem;
+            border: 1px solid var(--color-neutral-300);
+            border-radius: 6px;
+            font-family: var(--font-family-mono);
+            font-size: 0.875rem;
+            background: #fff;
+            color: var(--color-neutral-900);
+            resize: vertical;
+        }
+
+        .control-bar__stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--color-neutral-600);
+            background: var(--color-neutral-100);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid var(--color-neutral-200);
+        }
+
+        .control-bar__stat {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .control-bar__stat-value {
+            font-weight: 600;
+            color: var(--color-neutral-900);
+        }
+
+        .control-bar__stat--warning .control-bar__stat-value {
+            color: var(--color-error-500);
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .card-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .card-list::-webkit-scrollbar-thumb {
+            background: var(--color-neutral-300);
+            border-radius: 3px;
+        }
+
+        .card-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background: #fff;
+            border: 1px solid var(--color-neutral-200);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .card-row__qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--color-neutral-300);
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .qty-btn:hover {
+            background: var(--color-neutral-100);
+        }
+
+        .qty-input {
+            width: 32px;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        .card-row__name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-row__set {
+            font-size: 0.75rem;
+            color: var(--color-neutral-500);
+            font-family: var(--font-family-mono);
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--color-neutral-400);
+            cursor: pointer;
+            padding: 0.125rem;
+            border-radius: 4px;
+        }
+
+        .remove-btn:hover {
+            color: var(--color-error-500);
+            background: var(--color-error-50);
+        }
+
+        /* CardDisplay */
+        .card-display-root {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .cardbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .cardbox-grid__card-item {
+            aspect-ratio: 5 / 7;
+            display: grid;
+            place-items: center;
+            transition: transform 200ms ease-out;
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 10px;
+            border: 1px solid var(--color-neutral-200);
+            background: #fff;
+            position: relative;
+        }
+
+        .cardbox-grid__card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .cardbox-grid__card-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cardbox-grid__card-item--input {
+            border-width: 2px;
+            border-style: dashed;
+            border-color: var(--color-neutral-500);
+            border-radius: 4.75%;
+            font-family: var(--font-family-mono);
+            text-align: center;
+            color: var(--color-neutral-500);
+            transition: border-color 200ms ease-out, color 200ms ease-out, transform 200ms ease-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 1rem;
+        }
+
+        .cardbox-grid__card-item--input:hover {
+            border-color: var(--color-primary-600);
+            color: var(--color-primary-600);
+        }
+
+        .card-item__qty-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.35rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--color-neutral-500);
+        }
+
+        /* Print view */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        .print-hint {
+            font-size: 0.75rem;
+            color: var(--color-neutral-500);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="root-container">
+        <!-- Header -->
+        <header class="header">
+            <a href="#" class="header__title-header">MTG Proxy Print</a>
+            <nav class="header__navigation-bar">
+                <ol class="navigation-bar__list">
+                    <li class="list__item"><a href="#">How to Use</a></li>
+                    <li class="list__item"><a href="#">Decks</a></li>
+                    <li class="list__item"><a href="#">Contact Me</a></li>
+                </ol>
+            </nav>
+        </header>
+
+        <!-- Body: ControlBar stacked above CardDisplay -->
+        <div class="body-container">
+            <!-- ControlBar -->
+            <div class="control-bar-root">
+                <div class="control-bar__section">
+                    <div class="control-bar__row">
+                        <label class="control-bar__label" for="deck-name">Deck Name</label>
+                        <input
+                            type="text"
+                            id="deck-name"
+                            placeholder="Untitled Deck"
+                            value=""
+                            maxlength="60"
+                        />
+                        <button class="control-bar__button control-bar__button--primary" onclick="saveDeck()">
+                            Save Deck
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-bar__section">
+                    <div class="control-bar__row">
+                        <label class="control-bar__label" for="deck-search">Search</label>
+                        <input
+                            type="text"
+                            id="deck-search"
+                            placeholder="Filter by name, set, or color…"
+                            oninput="renderCardList()"
+                        />
+                        <label class="control-bar__label" for="deck-sort">Sort</label>
+                        <select id="deck-sort" onchange="renderCardList()">
+                            <option value="name">Name</option>
+                            <option value="cmc">Mana Cost</option>
+                            <option value="set">Set</option>
+                            <option value="qty">Quantity</option>
+                        </select>
+                        <button class="control-bar__button control-bar__button--danger" onclick="clearDeck()">
+                            Clear Deck
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-bar__section">
+                    <div class="control-bar__row">
+                        <label class="control-bar__label" for="deck-import">Paste Decklist</label>
+                    </div>
+                    <textarea
+                        id="deck-import"
+                        rows="3"
+                        placeholder="4 Lightning Bolt\n2 Island\n1 Black Lotus"
+                    ></textarea>
+                    <div class="control-bar__row">
+                        <button class="control-bar__button control-bar__button--primary" onclick="importDecklist()">
+                            Import Deck
+                        </button>
+                        <span class="print-hint">One card per line. Quantity can prefix the name.</span>
+                    </div>
+                </div>
+
+                <div class="control-bar__section">
+                    <div class="control-bar__header">Card List</div>
+                    <div id="card-list" class="card-list"></div>
+                </div>
+
+                <div class="control-bar__stats">
+                    <div class="control-bar__stat">
+                        <span>Total:</span>
+                        <span class="control-bar__stat-value" id="stat-total">0</span>
+                    </div>
+                    <div class="control-bar__stat">
+                        <span>Unique:</span>
+                        <span class="control-bar__stat-value" id="stat-unique">0</span>
+                    </div>
+                    <div class="control-bar__stat control-bar__stat--warning" id="stat-legality">
+                        <span>Legality:</span>
+                        <span class="control-bar__stat-value">Valid</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CardDisplay -->
+            <div class="card-display-root">
+                <div class="cardbox-grid" id="card-grid"></div>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <p>No cards in deck yet.</p>
+                    <p class="print-hint">Add cards above to see them here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock card database (simulating mapped MtgCard objects from scryfall.ts)
+        const cardPool = [
+            { id: "1", name: "Lightning Bolt", set: "LEA", collector_number: "71", cmc: 1, color_identity: ["R"], type_line: "Instant", amount: 0 },
+            { id: "2", name: "Island", set: "UNH", collector_number: "1", cmc: 0, color_identity: [], type_line: "Basic Land — Island", amount: 0 },
+            { id: "3", name: "Black Lotus", set: "LEA", collector_number: "133", cmc: 0, color_identity: [], type_line: "Artifact", amount: 0 },
+            { id: "4", name: "Counterspell", set: "LEA", collector_number: "32", cmc: 2, color_identity: ["U"], type_line: "Instant", amount: 0 },
+            { id: "5", name: "Grizzly Bears", set: "LEA", collector_number: "223", cmc: 2, color_identity: ["G"], type_line: "Creature — Bear", amount: 0 },
+            { id: "6", name: "Dark Ritual", set: "LEA", collector_number: "55", cmc: 1, color_identity: ["B"], type_line: "Instant", amount: 0 },
+            { id: "7", name: "Giant Growth", set: "LEA", collector_number: "193", cmc: 1, color_identity: ["G"], type_line: "Instant", amount: 0 },
+            { id: "8", name: "Swords to Plowshares", set: "LEA", collector_number: "9", cmc: 1, color_identity: ["W"], type_line: "Instant", amount: 0 },
+            { id: "9", name: "Ancestral Recall", set: "LEA", collector_number: "130", cmc: 1, color_identity: ["U"], type_line: "Instant", amount: 0 },
+            { id: "10", name: "Time Walk", set: "LEA", collector_number: "4", cmc: 1, color_identity: ["U"], type_line: "Sorcery", amount: 0 },
+            { id: "11", name: "Mox Sapphire", set: "LEA", collector_number: "131", cmc: 0, color_identity: ["U"], type_line: "Artifact", amount: 0 },
+            { id: "12", name: "Mox Jet", set: "LEA", collector_number: "134", cmc: 0, color_identity: ["B"], type_line: "Artifact", amount: 0 },
+        ];
+
+        // Image URI helper (mocking Scryfall image_uris.grid)
+        function cardImageUri(card) {
+            // Deterministic placeholder based on card name
+            return `https://via.placeholder.com/223x310?text=${encodeURIComponent(card.name)}`;
+        }
+
+        // State
+        let deck = []; // array of { cardId, amount }
+
+        // --- Core actions ---
+
+        function addCard(cardId, delta = 1) {
+            const existing = deck.find(d => d.cardId === cardId);
+            if (existing) {
+                existing.amount = Math.max(0, existing.amount + delta);
+                if (existing.amount === 0) {
+                    deck = deck.filter(d => d.cardId !== cardId);
+                }
+            } else if (delta > 0) {
+                deck.push({ cardId, amount: delta });
+            }
+            saveToStorage();
+            render();
+        }
+
+        function removeCard(cardId) {
+            deck = deck.filter(d => d.cardId !== cardId);
+            saveToStorage();
+            render();
+        }
+
+        function setQuantity(cardId, amount) {
+            amount = parseInt(amount) || 0;
+            if (amount <= 0) {
+                removeCard(cardId);
+                return;
+            }
+            const existing = deck.find(d => d.cardId === cardId);
+            if (existing) {
+                existing.amount = amount;
+            } else {
+                deck.push({ cardId, amount });
+            }
+            saveToStorage();
+            render();
+        }
+
+        function clearDeck() {
+            if (!confirm("Clear the entire deck? This cannot be undone.")) return;
+            deck = [];
+            saveToStorage();
+            render();
+        }
+
+        // --- Persistence ---
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem("mtg-deck", JSON.stringify(deck));
+            } catch (e) {
+                console.warn("localStorage unavailable", e);
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem("mtg-deck");
+                if (raw) deck = JSON.parse(raw);
+            } catch (e) {
+                console.warn("Failed to load deck", e);
+            }
+        }
+
+        function saveDeck() {
+            const nameInput = document.getElementById("deck-name");
+            const name = nameInput.value.trim() || "Untitled Deck";
+            const payload = { name, cards: deck, savedAt: new Date().toISOString() };
+            try {
+                localStorage.setItem("mtg-deck-saved", JSON.stringify(payload));
+                alert(`Deck "${name}" saved locally.`);
+            } catch (e) {
+                alert("Could not save to localStorage.");
+            }
+        }
+
+        // --- Import / Export ---
+
+        function importDecklist() {
+            const textarea = document.getElementById("deck-import");
+            const lines = textarea.value.split(/\r?\n/);
+            let imported = 0;
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+
+                // Match pattern: "4 Card Name" or just "Card Name"
+                const match = trimmed.match(/^(\d+)\s+(.+)$/);
+                const qty = match ? parseInt(match[1], 10) : 1;
+                const name = match ? match[2] : trimmed;
+
+                const card = cardPool.find(c => c.name.toLowerCase() === name.toLowerCase());
+                if (card) {
+                    setQuantity(card.id, qty);
+                    imported++;
+                }
+            }
+
+            if (imported === 0) {
+                alert("No matching cards found. Try names like: Lightning Bolt, Island");
+            } else {
+                textarea.value = "";
+                render();
+            }
+        }
+
+        // --- Rendering ---
+
+        function getStats() {
+            const total = deck.reduce((sum, d) => sum + d.amount, 0);
+            const unique = deck.length;
+            const isLegal = total >= 60;
+            return { total, unique, isLegal };
+        }
+
+        function renderCardList() {
+            const search = document.getElementById("deck-search").value.toLowerCase();
+            const sort = document.getElementById("deck-sort").value;
+            const listEl = document.getElementById("card-list");
+
+            let filtered = deck.filter(d => {
+                const card = cardPool.find(c => c.id === d.cardId);
+                if (!card) return false;
+                return card.name.toLowerCase().includes(search);
+            });
+
+            filtered.sort((a, b) => {
+                const ca = cardPool.find(c => c.id === a.cardId);
+                const cb = cardPool.find(c => c.id === b.cardId);
+                if (sort === "name") return ca.name.localeCompare(cb.name);
+                if (sort === "cmc") return ca.cmc - cb.cmc;
+                if (sort === "set") return ca.set.localeCompare(cb.set);
+                if (sort === "qty") return b.amount - a.amount;
+                return 0;
+            });
+
+            listEl.innerHTML = filtered.map(d => {
+                const card = cardPool.find(c => c.id === d.cardId);
+                return `
+                    <div class="card-row">
+                        <div class="card-row__qty-controls">
+                            <button class="qty-btn" onclick="addCard('${card.id}', -1)">−</button>
+                            <input type="number" class="qty-input" value="${d.amount}" onchange="setQuantity('${card.id}', this.value)" min="0" max="99" />
+                            <button class="qty-btn" onclick="addCard('${card.id}', 1)">+</button>
+                        </div>
+                        <div class="card-row__name">${escapeHtml(card.name)}</div>
+                        <div class="card-row__set">${card.set} #${card.collector_number}</div>
+                        <button class="remove-btn" onclick="removeCard('${card.id}')" title="Remove">×</button>
+                    </div>
+                `;
+            }).join("");
+
+            const stats = getStats();
+            document.getElementById("stat-total").textContent = stats.total;
+            document.getElementById("stat-unique").textContent = stats.unique;
+            const legalityEl = document.getElementById("stat-legality");
+            const legalityVal = legalityEl.querySelector(".control-bar__stat-value");
+            if (stats.isLegal) {
+                legalityVal.textContent = "Valid (60+)";
+                legalityVal.style.color = "var(--color-success-600)";
+                legalityEl.classList.remove("control-bar__stat--warning");
+            } else {
+                legalityVal.textContent = "Too few cards";
+                legalityVal.style.color = "var(--color-error-500)";
+                legalityEl.classList.add("control-bar__stat--warning");
+            }
+        }
+
+        function renderCardGrid() {
+            const gridEl = document.getElementById("card-grid");
+            const emptyEl = document.getElementById("empty-state");
+
+            if (deck.length === 0) {
+                gridEl.style.display = "none";
+                emptyEl.style.display = "block";
+                return;
+            }
+
+            gridEl.style.display = "grid";
+            emptyEl.style.display = "none";
+
+            gridEl.innerHTML = deck.map(d => {
+                const card = cardPool.find(c => c.id === d.cardId);
+                return `
+                    <div class="cardbox-grid__card-item" title="${escapeHtml(card.name)} (${card.set} #${card.collector_number})">
+                        <img src="${cardImageUri(card)}" alt="${escapeHtml(card.name)}" />
+                        <div class="card-item__qty-badge">${d.amount}x</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function render() {
+            renderCardList();
+            renderCardGrid();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // --- Init ---
+
+        loadFromStorage();
+        render();
+    </script>
+</body>
+</html>
