@@ -5,7 +5,7 @@ import Header from "./components/Header/Header";
 import styles from "./App.module.css"
 import type { ScryfallCard } from "./model/ScryfallCard";
 import type { PrintSettings } from "./model/PrintSettings";
-import { defaultPrintSettings, loadPrintSettings, savePrintSettings } from "./model/PrintSettings";
+import { usePrintSettings } from "./hooks/usePrintSettings";
 import { parseCardList } from "./service/parser";
 import { getCardCollection } from "./service/scryfall";
 import { mapToLocalModel } from "./service/mtg";
@@ -16,10 +16,7 @@ import CardDisplay from "./components/CardDisplay/CardDisplay";
 const App = () => {
 
     const [cardList, setCardList] = useState<ScryfallCard[]>([])
-    const [printSettings, setPrintSettings] = useState<PrintSettings>(() => {
-        const saved = loadPrintSettings();
-        return saved ?? defaultPrintSettings();
-    });
+    const { settings: printSettings, updateSettings } = usePrintSettings();
 
     const onImport = async (input: string) => {
         try {
@@ -36,8 +33,7 @@ const App = () => {
     };
 
     const onSettingsChange = (settings: PrintSettings) => {
-        savePrintSettings(settings);
-        setPrintSettings(settings);
+        updateSettings(settings);
     };
 
     return (
