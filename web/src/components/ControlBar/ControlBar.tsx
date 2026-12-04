@@ -1,30 +1,45 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { ScryfallCard } from "../../model/ScryfallCard";
+import type { PrintSettings, PaperSize, ExportDpi } from "../../model/PrintSettings";
+import { defaultPrintSettings, paperSizeDimensions } from "../../model/PrintSettings";
 import styles from "./ControlBar.module.css"
+
+type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
 
 interface ControlBarProps {
     cardList: ScryfallCard[];
+    printSettings: PrintSettingsValue;
+    onSettingsChange: (settings: PrintSettingsValue) => void;
+    onImport: (decklist: string) => void;
+    onExport: () => void;
 }
 
-const ControlBar = ({ cardList }: ControlBarProps) => {
-    const [paperType, setPaperType] = useState<"A4" | "Letter">("A4");
-    const [pageOrientation, setPageOrientation] = useState<"Portrait" | "Landscape">("Portrait");
-    const [blackCornersEnabled, setBlackCornersEnabled] = useState(false);
-    const [exportDpi, setExportDpi] = useState<300 | 600 | 800 | 1200>(300);
-    const [includeBackSheet, setIncludeBackSheet] = useState(false);
-    const [backSheetOrder, setBackSheetOrder] = useState<"Interleaved" | "Grouped">("Interleaved");
-    const [reverseBackOrder, setReverseBackOrder] = useState(false);
-    const [mdfcHandling, setMdfcHandling] = useState<"SideBySide" | "FrontFaceOnly">("SideBySide");
-    const [unit, setUnit] = useState<"mm" | "in" | "px">("mm");
-    const [cardSizePercent, setCardSizePercent] = useState(100);
-    const [gapSpacing, setGapSpacing] = useState(0);
-    const [bleedEnabled, setBleedEnabled] = useState(false);
-    const [bleedWidth, setBleedWidth] = useState(0);
-    const [bleedStyle, setBleedStyle] = useState<"Black" | "Mirrored" | "Pre-bleeded">("Black");
-    const [cutGuidesEnabled, setCutGuidesEnabled] = useState(false);
-    const [guideStyle, setGuideStyle] = useState<"Corner" | "Grid">("Corner");
-    const [guideWidth, setGuideWidth] = useState(1);
-    const [guideColor, setGuideColor] = useState("#000000");
+const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExport }: ControlBarProps) => {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const {
+        paperSize,
+        pageOrientation,
+        blackCornersEnabled,
+        exportDpi,
+        includeBackSheet,
+        backSheetOrder,
+        reverseBackOrder,
+        mdfcHandling,
+        unit,
+        cardSizePercent,
+        gapSpacing,
+        bleedEnabled,
+        bleedWidth,
+        bleedStyle,
+        cutGuidesEnabled,
+        guideStyle,
+        guideWidth,
+        guideColor,
+    } = printSettings;
+
+    const setSetting = (key: keyof PrintSettingsValue, value: unknown) => {
+        onSettingsChange({ ...printSettings, [key]: value } as PrintSettingsValue);
+    };
 
     const baseWidth = 63;
     const baseHeight = 88;
@@ -47,12 +62,12 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
     const unitLabel = unit === "in" ? "in" : unit === "px" ? "px" : "mm";
 
     const mmToPxLabel = (mm: number) => Math.round(mm * exportDpi / 25.4);
-    const a4Label = unit === "in" ? "8.27 × 11.69 in"
-        : unit === "px" ? `${mmToPxLabel(210)} × ${mmToPxLabel(297)} px`
-        : "210 × 297 mm";
-    const letterLabel = unit === "in" ? "8.5 × 11 in"
-        : unit === "px" ? `${mmToPxLabel(216)} × ${mmToPxLabel(279)} px`
-        : "216 × 279 mm";
+    const paperSizeLabel = (size: PaperSize) => {
+        const dim = paperSizeDimensions[size];
+        if (unit === "in") return `${mmToIn(dim.widthMm).toFixed(2)} × ${mmToIn(dim.heightMm).toFixed(2)} in`;
+        if (unit === "px") return `${mmToPxLabel(dim.widthMm)} × ${mmToPxLabel(dim.heightMm)} px`;
+        return `${dim.widthMm} × ${dim.heightMm} mm`;
+    };
 
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
@@ -63,6 +78,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                 </div>
 
                 <textarea
+                    ref={textareaRef}
                     className={styles["deck-import__textarea"]}
                     aria-label="Decklist"
                     placeholder={"4 Lightning Bolt (STA) 42\n2 Counterspell (MH2) 267\n1 Sol Ring (C21) 263"}
@@ -70,9 +86,33 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                 />
 
                 <div className={styles["deck-import__actions"]}>
-                    <button className={styles["button"]} type="button">Add Card</button>
-                    <button className={styles["button"]} type="button">Import Deck</button>
-                    <button className={`${styles["button"]} ${styles["button--primary"]}`} type="button">Export to PDF</button>
+                    <button
+                        className={styles["button"]}
+                        type="button"
+                        onClick={() => {
+                            const name = window.prompt("Card name");
+                            if (name) onImport(name);
+                        }}
+                    >
+                        Add Card
+                    </button>
+                    <button
+                        className={styles["button"]}
+                        type="button"
+                        onClick={() => {
+                            const text = textareaRef.current?.value ?? "";
+                            if (text.trim()) onImport(text);
+                        }}
+                    >
+                        Import Deck
+                    </button>
+                    <button
+                        className={`${styles["button"]} ${styles["button--primary"]}`}
+                        type="button"
+                        onClick={onExport}
+                    >
+                        Export to PDF
+                    </button>
                 </div>
             </div>
 
@@ -87,11 +127,16 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                         <label className={styles["settings-field__label"]}>Paper Type</label>
                         <div className={styles["settings-field__controls"]}>
                             <select
-                                value={paperType}
-                                onChange={(e) => setPaperType(e.target.value as "A4" | "Letter")}
+                                value={paperSize}
+                                onChange={(e) => setSetting("paperSize", e.target.value)}
                             >
-                                <option value="A4">A4 ({a4Label})</option>
-                                <option value="Letter">Letter ({letterLabel})</option>
+                                <option value="A3">A3 ({paperSizeLabel("A3")})</option>
+                                <option value="A4">A4 ({paperSizeLabel("A4")})</option>
+                                <option value="A5">A5 ({paperSizeLabel("A5")})</option>
+                                <option value="Letter">Letter ({paperSizeLabel("Letter")})</option>
+                                <option value="Legal">Legal ({paperSizeLabel("Legal")})</option>
+                                <option value="Tabloid">Tabloid ({paperSizeLabel("Tabloid")})</option>
+                                <option value="Ledger">Ledger ({paperSizeLabel("Ledger")})</option>
                             </select>
                         </div>
                     </div>
@@ -103,21 +148,21 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 <button
                                     type="button"
                                     data-active={unit === "mm"}
-                                    onClick={() => setUnit("mm")}
+                                    onClick={() => setSetting("unit", "mm")}
                                 >
                                     mm
                                 </button>
                                 <button
                                     type="button"
                                     data-active={unit === "in"}
-                                    onClick={() => setUnit("in")}
+                                    onClick={() => setSetting("unit", "in")}
                                 >
                                     in
                                 </button>
                                 <button
                                     type="button"
                                     data-active={unit === "px"}
-                                    onClick={() => setUnit("px")}
+                                    onClick={() => setSetting("unit", "px")}
                                 >
                                     px
                                 </button>
@@ -132,14 +177,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 <div className={styles["integer-picker"]}>
                                     <button
                                         type="button"
-                                        onClick={() => setCardSizePercent((p) => Math.max(1, p - 1))}
+                                        onClick={() => setSetting("cardSizePercent", Math.max(1, cardSizePercent - 1))}
                                     >
                                         −
                                     </button>
                                     <span>{cardSizePercent}%</span>
                                     <button
                                         type="button"
-                                        onClick={() => setCardSizePercent((p) => p + 1)}
+                                        onClick={() => setSetting("cardSizePercent", cardSizePercent + 1)}
                                     >
                                         +
                                     </button>
@@ -158,14 +203,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 <div className={styles["integer-picker"]}>
                                     <button
                                         type="button"
-                                        onClick={() => setGapSpacing((p) => Math.max(0, p - 1))}
+                                        onClick={() => setSetting("gapSpacing", Math.max(0, gapSpacing - 1))}
                                     >
                                         −
                                     </button>
                                     <span>{gapSpacing}</span>
                                     <button
                                         type="button"
-                                        onClick={() => setGapSpacing((p) => p + 1)}
+                                        onClick={() => setSetting("gapSpacing", gapSpacing + 1)}
                                     >
                                         +
                                     </button>
@@ -186,7 +231,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         type="checkbox"
                                         role="switch"
                                         checked={bleedEnabled}
-                                        onChange={() => setBleedEnabled(!bleedEnabled)}
+                                        onChange={() => setSetting("bleedEnabled", !bleedEnabled)}
                                     />
                                     <span />
                                 </label>
@@ -201,14 +246,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         <div className={styles["integer-picker"]}>
                                             <button
                                                 type="button"
-                                                onClick={() => setBleedWidth((p) => Math.max(0, p - 1))}
+                                                onClick={() => setSetting("bleedWidth", Math.max(0, bleedWidth - 1))}
                                             >
                                                 −
                                             </button>
                                             <span>{bleedWidth}</span>
                                             <button
                                                 type="button"
-                                                onClick={() => setBleedWidth((p) => Math.min(3, p + 1))}
+                                                onClick={() => setSetting("bleedWidth", Math.min(3, bleedWidth + 1))}
                                             >
                                                 +
                                             </button>
@@ -221,9 +266,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         <span className={styles["setting-label"]}>Bleed Style</span>
                                         <select
                                             value={bleedStyle}
-                                            onChange={(e) =>
-                                                setBleedStyle(e.target.value as "Black" | "Mirrored" | "Pre-bleeded")
-                                            }
+                                            onChange={(e) => setSetting("bleedStyle", e.target.value)}
                                         >
                                             <option value="Black">Black</option>
                                             <option value="Mirrored">Mirrored</option>
@@ -245,7 +288,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         type="checkbox"
                                         role="switch"
                                         checked={cutGuidesEnabled}
-                                        onChange={() => setCutGuidesEnabled(!cutGuidesEnabled)}
+                                        onChange={() => setSetting("cutGuidesEnabled", !cutGuidesEnabled)}
                                     />
                                     <span />
                                 </label>
@@ -259,9 +302,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             <span className={styles["setting-label"]}>Guide Style</span>
                                         <select
                                             value={guideStyle}
-                                            onChange={(e) =>
-                                                setGuideStyle(e.target.value as "Corner" | "Grid")
-                                            }
+                                            onChange={(e) => setSetting("guideStyle", e.target.value)}
                                         >
                                             <option value="Corner">Corner Crop Marks</option>
                                             <option value="Grid">Full Grid Lines</option>
@@ -272,14 +313,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         <div className={styles["integer-picker"]}>
                                             <button
                                                 type="button"
-                                                onClick={() => setGuideWidth((p) => Math.max(0, p - 1))}
+                                                onClick={() => setSetting("guideWidth", Math.max(0, guideWidth - 1))}
                                             >
                                                 −
                                             </button>
                                             <span>{guideWidth}</span>
                                             <button
                                                 type="button"
-                                                onClick={() => setGuideWidth((p) => p + 1)}
+                                                onClick={() => setSetting("guideWidth", guideWidth + 1)}
                                             >
                                                 +
                                             </button>
@@ -291,7 +332,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         <input
                                             type="color"
                                             value={guideColor}
-                                            onChange={(e) => setGuideColor(e.target.value)}
+                                            onChange={(e) => setSetting("guideColor", e.target.value)}
                                         />
                                     </div>
                                 </fieldset>
@@ -307,14 +348,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 <button
                                     type="button"
                                     data-active={pageOrientation === "Portrait"}
-                                    onClick={() => setPageOrientation("Portrait")}
+                                    onClick={() => setSetting("pageOrientation", "Portrait")}
                                 >
                                     Portrait
                                 </button>
                                 <button
                                     type="button"
                                     data-active={pageOrientation === "Landscape"}
-                                    onClick={() => setPageOrientation("Landscape")}
+                                    onClick={() => setSetting("pageOrientation", "Landscape")}
                                 >
                                     Landscape
                                 </button>
@@ -331,7 +372,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         type="checkbox"
                                         role="switch"
                                         checked={blackCornersEnabled}
-                                        onChange={() => setBlackCornersEnabled(!blackCornersEnabled)}
+                                        onChange={() => setSetting("blackCornersEnabled", !blackCornersEnabled)}
                                     />
                                     <span />
                                 </label>
@@ -345,7 +386,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                         <div className={styles["settings-field__controls"]}>
                             <select
                                 value={exportDpi}
-                                onChange={(e) => setExportDpi(e.target.value as unknown as 300 | 600 | 800 | 1200)}
+                                onChange={(e) => setSetting("exportDpi", e.target.value as ExportDpi)}
                             >
                                 <option value={300}>300 DPI (Standard)</option>
                                 <option value={600}>600 DPI (High)</option>
@@ -364,7 +405,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         type="checkbox"
                                         role="switch"
                                         checked={includeBackSheet}
-                                        onChange={() => setIncludeBackSheet(!includeBackSheet)}
+                                        onChange={() => setSetting("includeBackSheet", !includeBackSheet)}
                                     />
                                     <span />
                                 </label>
@@ -376,14 +417,14 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         <button
                                             type="button"
                                             data-active={backSheetOrder === "Interleaved"}
-                                            onClick={() => setBackSheetOrder("Interleaved")}
+                                            onClick={() => setSetting("backSheetOrder", "Interleaved")}
                                         >
                                             Interleaved
                                         </button>
                                         <button
                                             type="button"
                                             data-active={backSheetOrder === "Grouped"}
-                                            onClick={() => setBackSheetOrder("Grouped")}
+                                            onClick={() => setSetting("backSheetOrder", "Grouped")}
                                         >
                                             Grouped
                                         </button>
@@ -395,7 +436,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                                     type="checkbox"
                                                     role="switch"
                                                     checked={reverseBackOrder}
-                                                    onChange={() => setReverseBackOrder(!reverseBackOrder)}
+                                                    onChange={() => setSetting("reverseBackOrder", !reverseBackOrder)}
                                                 />
                                                 <span />
                                             </label>
@@ -411,9 +452,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             role="switch"
                                             checked={mdfcHandling === "FrontFaceOnly"}
                                             onChange={() =>
-                                                setMdfcHandling(
-                                                    mdfcHandling === "SideBySide" ? "FrontFaceOnly" : "SideBySide"
-                                                )
+                                                setSetting("mdfcHandling", mdfcHandling === "SideBySide" ? "FrontFaceOnly" : "SideBySide")
                                             }
                                         />
                                         <span />
