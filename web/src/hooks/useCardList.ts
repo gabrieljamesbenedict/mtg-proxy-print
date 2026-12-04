@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import type { MtgCard } from "../model/MtgCard";
+import type { MtgCard } from "../model";
 
 const STORAGE_KEY = "mtg-proxy-print-cardlist";
 

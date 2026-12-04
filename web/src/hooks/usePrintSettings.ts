@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import type { PrintSettings } from "../model/PrintSettings";
-import { defaultPrintSettings, printSettingsDefaults } from "../model/PrintSettings";
+import type { PrintSettings } from "../model";
+import { defaultPrintSettings, printSettingsDefaults } from "../model";
 
 const STORAGE_KEY = "mtg-proxy-print-settings";
 

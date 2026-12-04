@@ -1,9 +1,9 @@
-import type { PaperSize, ExportDpi } from "../../model/PrintSettings";
-import { defaultPrintSettings } from "../../model/PrintSettings";
+import type { MtgCard } from "../../model";
+import { defaultPrintSettings } from "../../model";
 import styles from "./ControlBar.module.css";
-import DeckImport from "../DeckImport/DeckImport";
-import PrintSettings from "../PrintSettings/PrintSettings";
-import DeckStatistics from "../DeckStatistics/DeckStatistics";
+import DeckImport from "../DeckImport";
+import PrintSettingsComponent from "../PrintSettings";
+import DeckStatistics from "../DeckStatistics";
 
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
 
@@ -19,7 +19,7 @@ const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExp
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
             <DeckImport onImport={onImport} onExport={onExport} />
-            <PrintSettings printSettings={printSettings} onSettingsChange={onSettingsChange} />
+            <PrintSettingsComponent printSettings={printSettings} onSettingsChange={onSettingsChange} />
             <DeckStatistics cardList={cardList} printSettings={printSettings} />
         </section>
     );

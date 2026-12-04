@@ -1,5 +1,5 @@
-import type { PaperSize, ExportDpi } from "../../model/PrintSettings";
-import { defaultPrintSettings, paperSizeDimensions } from "../../model/PrintSettings";
+import type { PaperSize, ExportDpi } from "../../model";
+import { defaultPrintSettings, paperSizeDimensions } from "../../model";
 import styles from "./PrintSettings.module.css";
 
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;

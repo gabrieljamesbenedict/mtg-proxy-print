@@ -1,7 +1,7 @@
 import axios from "axios"
-import type { CardIdentifier } from "../model/ScryfallCard";
-import type { MtgCard } from "../model/MtgCard";
-import { mapToLocalModel } from "../model/MtgCard";
+import type { CardIdentifier } from "../model";
+import type { MtgCard } from "../model";
+import { mapToLocalModel } from "../model";
 
 const SCRYFALL_ENDPOINT = "https://api.scryfall.com"
 

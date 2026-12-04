@@ -1,4 +1,4 @@
-import type { MtgCard } from "../../model/MtgCard";
+import type { MtgCard } from "../../model";
 import styles from "./CardDisplay.module.css"
 
 interface CardDisplayProps {

@@ -1,16 +1,9 @@
-import { useState } from "react";
-
-import Header from "./components/Header/Header";
+import { Header, ControlBar, CardDisplay } from "./components";
 
 import styles from "./App.module.css"
-import type { PrintSettings } from "./model/PrintSettings";
-import { usePrintSettings } from "./hooks/usePrintSettings";
-import { useCardList } from "./hooks/useCardList";
-import { parseCardList } from "./service/parser";
-import { getCardCollection } from "./service/scryfall";
-
-import ControlBar from "./components/ControlBar/ControlBar";
-import CardDisplay from "./components/CardDisplay/CardDisplay";
+import type { PrintSettings } from "./model";
+import { usePrintSettings, useCardList } from "./hooks";
+import { parseCardList, getCardCollection } from "./service";
 
 const App = () => {
     const { cardList, addCardList } = useCardList();

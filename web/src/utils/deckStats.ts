@@ -1,6 +1,6 @@
-import type { MtgCard } from "../model/MtgCard";
-import type { PrintSettings } from "../model/PrintSettings";
-import { paperSizeDimensions } from "../model/PrintSettings";
+import type { MtgCard } from "../model";
+import type { PrintSettings } from "../model";
+import { paperSizeDimensions } from "../model";
 
 export interface ManaCurveBucket {
     label: string;

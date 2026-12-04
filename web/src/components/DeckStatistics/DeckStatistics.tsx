@@ -1,7 +1,7 @@
-import type { MtgCard } from "../../model/MtgCard";
-import type { PrintSettings } from "../../model/PrintSettings";
-import { calculateDeckStats, calculatePrintSummary } from "../../utils/deckStats";
-import ManaValueChart from "../ManaValueChart/ManaValueChart";
+import type { MtgCard } from "../../model";
+import type { PrintSettings } from "../../model";
+import { calculateDeckStats, calculatePrintSummary } from "../../utils";
+import ManaValueChart from "../ManaValueChart";
 import styles from "./DeckStatistics.module.css";
 
 interface DeckStatisticsProps {

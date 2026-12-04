@@ -1,4 +1,4 @@
-import type { CardIdentifier } from "../model/ScryfallCard";
+import type { CardIdentifier } from "../model";
 import { setCodes } from "./setCodes";
 
 const AMOUNT_PREFIX = /^(?:\d+x?|\d+)\s+/i;
