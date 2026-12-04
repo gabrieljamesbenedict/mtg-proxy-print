@@ -12,7 +12,7 @@ interface ControlBarProps {
     printSettings: PrintSettingsValue;
     onSettingsChange: (settings: PrintSettingsValue) => void;
     onImport: (decklist: string) => void;
-    onExport: () => void;
+    onExport?: () => void;
     onClear: () => void;
     onPreview?: () => void;
     onSearchCard?: () => void;

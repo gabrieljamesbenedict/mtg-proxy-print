@@ -123,7 +123,7 @@ const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) 
                             <div className={styles["integer-picker"]}>
                                 <button
                                     type="button"
-                                    onClick={() => setSetting("cardSizePercent", Math.max(1, cardSizePercent - 1))}
+                                    onClick={() => setSetting("cardSizePercent", cardSizePercent - 1)}
                                 >
                                     −
                                 </button>
@@ -149,7 +149,7 @@ const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) 
                             <div className={styles["integer-picker"]}>
                                 <button
                                     type="button"
-                                    onClick={() => setSetting("gapSpacing", Math.max(0, gapSpacing - 1))}
+                                    onClick={() => setSetting("gapSpacing", gapSpacing - 1)}
                                 >
                                     −
                                 </button>
@@ -192,14 +192,14 @@ const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) 
                                     <div className={styles["integer-picker"]}>
                                         <button
                                             type="button"
-                                            onClick={() => setSetting("bleedWidth", Math.max(0, bleedWidth - 1))}
+                                            onClick={() => setSetting("bleedWidth", bleedWidth - 1)}
                                         >
                                             −
                                         </button>
                                         <span>{bleedWidth}</span>
                                         <button
                                             type="button"
-                                            onClick={() => setSetting("bleedWidth", Math.min(3, bleedWidth + 1))}
+                                            onClick={() => setSetting("bleedWidth", bleedWidth + 1)}
                                         >
                                             +
                                         </button>
@@ -259,7 +259,7 @@ const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) 
                                     <div className={styles["integer-picker"]}>
                                         <button
                                             type="button"
-                                            onClick={() => setSetting("guideWidth", Math.max(0, guideWidth - 1))}
+                                            onClick={() => setSetting("guideWidth", guideWidth - 1)}
                                         >
                                             −
                                         </button>
