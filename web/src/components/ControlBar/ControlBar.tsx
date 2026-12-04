@@ -14,14 +14,30 @@ interface ControlBarProps {
     onImport: (decklist: string) => void;
     onExport: () => void;
     onClear: () => void;
+    onPreview?: () => void;
+    onSearchCard?: () => void;
 }
 
-const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExport, onClear }: ControlBarProps) => {
+const ControlBar = ({
+    cardList,
+    printSettings,
+    onSettingsChange,
+    onImport,
+    onExport,
+    onClear,
+    onPreview,
+    onSearchCard,
+}: ControlBarProps) => {
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
-            <DeckImport onImport={onImport} onExport={onExport} onClear={onClear} />
+            <DeckImport onImport={onImport} onClear={onClear} onSearchCard={onSearchCard} />
             <PrintSettingsComponent printSettings={printSettings} onSettingsChange={onSettingsChange} />
-            <DeckStatistics cardList={cardList} printSettings={printSettings} />
+            <DeckStatistics
+                cardList={cardList}
+                printSettings={printSettings}
+                onExport={onExport}
+                onPreview={onPreview}
+            />
         </section>
     );
 };

@@ -3,11 +3,11 @@ import styles from "./DeckImport.module.css";
 
 interface DeckImportProps {
     onImport: (decklist: string) => void;
-    onExport: () => void;
     onClear?: () => void;
+    onSearchCard?: () => void;
 }
 
-const DeckImport = ({ onImport, onExport, onClear }: DeckImportProps) => {
+const DeckImport = ({ onImport, onClear, onSearchCard }: DeckImportProps) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     return (
@@ -47,11 +47,11 @@ const DeckImport = ({ onImport, onExport, onClear }: DeckImportProps) => {
                     Import Deck
                 </button>
                 <button
-                    className={`${styles["button"]} ${styles["button--primary"]}`}
+                    className={styles["button"]}
                     type="button"
-                    onClick={onExport}
+                    onClick={onSearchCard}
                 >
-                    Export to PDF
+                    Search Card
                 </button>
             </div>
         </div>
