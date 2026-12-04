@@ -2,27 +2,16 @@ import { Header, ControlBar, CardDisplay, Toast, useToast } from "./components";
 
 import styles from "./App.module.css"
 import type { PrintSettings } from "./model";
-import { usePrintSettings, useCardList } from "./hooks";
-import { parseCardList, getCardCollection } from "./service";
+import { usePrintSettings, useCardList, useDeckImport } from "./hooks";
 
 const App = () => {
-    const { cardList, addCardList, clearCardList } = useCardList();
+    const { cardList, clearCardList } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast } = useToast();
+    const { importDecklist } = useDeckImport();
 
     const onImport = async (input: string) => {
-        const importToast = showToast("Importing deck...", "info", true);
-        try {
-            const identifiers = parseCardList(input);
-            const cards = await getCardCollection(identifiers);
-            addCardList(cards);
-            dismissToast(importToast);
-            showToast(`Import completed: ${cards.length} cards`, "success");
-        } catch (error) {
-            console.error("Failed to import decklist:", error);
-            dismissToast(importToast);
-            showToast("Import failed", "error");
-        }
+        importDecklist(input);
     };
 
     const onExport = () => {
