@@ -2,10 +2,22 @@ import type { CardIdentifier } from "../model";
 import { setCodes } from "./setCodes";
 
 const AMOUNT_PREFIX = /^(?:\d+x?|\d+)\s+/i;
-const COLLECTOR_NUM = /(?:^|\s)#?(\d+)\s*$/;
+const COLLECTOR_NUM = /(?:^|\s)#?(\d+[A-Za-z★]*)\s*$/;
+const PLST_COLLECTOR_NUM = /(?:^|\s)#?([A-Za-z0-9]{2,5}-\d+[A-Za-z0-9★]*)\s*$/;
+const FINISH_MARKER = /\s*\*([A-Za-z0-9]+)\*\s*/;
 const SET_BRACKETS = /\s*\[([^\]]+)\]\s*$/;
 const SET_PARENS = /\s*\(([^)]+)\)\s*/;
-const SET_PLAIN = /\s+([A-Za-z0-9]{2,4})\s*$/;
+const SET_PLAIN = /\s+([A-Za-z0-9]{2,5})\s*$/;
+const SECTION_HEADERS = new Set([
+    "commander",
+    "deck",
+    "mainboard",
+    "maindeck",
+    "sideboard",
+    "maybeboard",
+    "companion",
+    "about",
+]);
 
 export const parseCardList = (cardList: string): CardIdentifier[] => {
     const cardIdentifierList: CardIdentifier[] = [];
@@ -13,29 +25,51 @@ export const parseCardList = (cardList: string): CardIdentifier[] => {
 
     for (const rawInput of rawCardInputs) {
         const line = rawInput.trim();
-        if (!line) continue;
+        if (!line || line.startsWith("//") || line.startsWith("#")) continue;
+        if (SECTION_HEADERS.has(line.replace(/:$/, "").toLowerCase())) continue;
 
         let rest = line;
         let amount = 1;
         let setCode: string | undefined;
         let collectorNumber: string | undefined;
 
-        // Parse leading amount (e.g. "4x " or "4 ")
         const amountMatch = rest.match(AMOUNT_PREFIX);
         if (amountMatch) {
             amount = parseInt(amountMatch[0].replace(/x$/i, "").trim(), 10);
             rest = rest.slice(amountMatch[0].length);
         }
 
-        // Strip trailing set codes and collector numbers from the end.
-        // Loop because stripping one may reveal another (e.g. "Card [SET] 123"
-        // or "Card 123 [SET]").
         let changed = true;
         while (changed && rest.trim()) {
             changed = false;
             const trimmed = rest.trimEnd();
 
-            // Trailing collector number: "#123" or " 123"
+            const finishMatch = trimmed.match(FINISH_MARKER);
+            if (finishMatch && finishMatch.index !== undefined) {
+                const before = trimmed.slice(0, finishMatch.index).trimEnd();
+                if (before) {
+                    rest = before
+                        .concat(" ")
+                        .concat(trimmed.slice(finishMatch.index + finishMatch[0].length).trimStart())
+                        .trimEnd();
+                    changed = true;
+                    continue;
+                }
+            }
+
+            if (setCode === "plst" && !collectorNumber) {
+                const plstCnMatch = trimmed.match(PLST_COLLECTOR_NUM);
+                if (plstCnMatch) {
+                    const before = trimmed.slice(0, plstCnMatch.index).trimEnd();
+                    if (before) {
+                        collectorNumber = plstCnMatch[1];
+                        rest = before;
+                        changed = true;
+                        continue;
+                    }
+                }
+            }
+
             const cnMatch = trimmed.match(COLLECTOR_NUM);
             if (cnMatch) {
                 const before = trimmed.slice(0, cnMatch.index).trimEnd();
@@ -47,7 +81,6 @@ export const parseCardList = (cardList: string): CardIdentifier[] => {
                 }
             }
 
-            // Trailing bracketed set code: "[M21]"
             const bracketMatch = trimmed.match(SET_BRACKETS);
             if (bracketMatch) {
                 const candidate = bracketMatch[1].toLowerCase();
@@ -59,23 +92,19 @@ export const parseCardList = (cardList: string): CardIdentifier[] => {
                 }
             }
 
-            // Parenthesized set code: "(M21)" — can appear anywhere, e.g.
-            // "Trazyn the Infinite (40K) 65"
             const parenMatch = trimmed.match(SET_PARENS);
             if (parenMatch && parenMatch.index !== undefined) {
                 const candidate = parenMatch[1].toLowerCase();
                 if (setCodes.has(candidate)) {
                     setCode = candidate;
-                    rest = trimmed
-                        .slice(0, parenMatch.index)
-                        .concat(trimmed.slice(parenMatch.index + parenMatch[0].length))
-                        .trimEnd();
+                    const before = trimmed.slice(0, parenMatch.index).trimEnd();
+                    const after = trimmed.slice(parenMatch.index + parenMatch[0].length).trimStart();
+                    rest = before && after ? `${before} ${after}` : (before || after);
                     changed = true;
                     continue;
                 }
             }
 
-            // Trailing plain set code: " M21" (validated against known set codes)
             const plainMatch = trimmed.match(SET_PLAIN);
             if (plainMatch) {
                 const candidate = plainMatch[1].toLowerCase();
