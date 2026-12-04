@@ -7,6 +7,21 @@ export interface CardImageSet {
     png?: string;
 }
 
+export interface CardInfo {
+    manaValue: number;
+    typeLine: string;
+    oracleText?: string;
+    colorIdentity: string[];
+    colors: string[];
+    manaCost?: string;
+    power?: string;
+    toughness?: string;
+    loyalty?: string;
+    artist?: string;
+    rarity?: string;
+    setName?: string;
+}
+
 export interface MtgCard {
     id: string;
     name: string;
@@ -14,7 +29,27 @@ export interface MtgCard {
     collector_number: string;
     amount: number;
     images: CardImageSet[];
+    info?: CardInfo;
 }
+
+const buildCardInfo = (scryfallCard: ScryfallCard): CardInfo => {
+    const face = scryfallCard.card_faces?.[0];
+
+    return {
+        manaValue: scryfallCard.cmc,
+        typeLine: scryfallCard.type_line,
+        oracleText: scryfallCard.oracle_text ?? face?.oracle_text,
+        colorIdentity: scryfallCard.color_identity,
+        colors: scryfallCard.colors,
+        manaCost: scryfallCard.mana_cost ?? face?.mana_cost,
+        power: scryfallCard.power ?? face?.power,
+        toughness: scryfallCard.toughness ?? face?.toughness,
+        loyalty: scryfallCard.loyalty ?? face?.loyalty,
+        artist: scryfallCard.artist ?? face?.artist,
+        rarity: scryfallCard.rarity,
+        setName: scryfallCard.set_name,
+    };
+};
 
 export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): MtgCard => {
     const hasAnyImage = (img?: CardImageSet): boolean =>
@@ -49,5 +84,6 @@ export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): Mtg
         collector_number: scryfallCard.collector_number,
         amount,
         images,
+        info: buildCardInfo(scryfallCard),
     };
 };
