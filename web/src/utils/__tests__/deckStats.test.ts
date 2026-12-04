@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { calculateDeckStats, calculatePrintSummary } from "../deckStats";
 import type { MtgCard } from "../../model";
-import type { PrintSettings } from "../../model";
 import { defaultPrintSettings } from "../../model";
 
 const baseCard = (overrides: Partial<MtgCard> = {}): MtgCard => ({
@@ -96,8 +95,6 @@ describe("calculatePrintSummary", () => {
             info: { manaValue: 2, typeLine: "Creature", colorIdentity: ["R"], colors: ["R"] },
         });
         const sideBySide = { ...printSettings, mdfcHandling: "SideBySide" as const, includeBackSheet: false };
-        const dfcSummary = calculatePrintSummary(1, [dfcCard], sideBySide);
-        const normalSummary = calculatePrintSummary(1, [normalCard], sideBySide);
         // DFC consumes 2 slots; with 1 card/page both yield 1 page, so use a small sheet to force a difference.
         const tight = { ...sideBySide, cardSizePercent: 200 };
         const dfcTight = calculatePrintSummary(1, [dfcCard], tight);
