@@ -32,10 +32,16 @@
 
     pointer-events: auto;
     animation: toastSlideIn 200ms ease-out forwards;
+
+    /* Smoothly slide up to fill gaps when a toast above is removed */
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
+    will-change: transform;
 }
 
 .toast--exit {
+    position: absolute;
     animation: toastSlideOut 200ms ease-in forwards;
+    pointer-events: none;
 }
 
 .toast__message {
