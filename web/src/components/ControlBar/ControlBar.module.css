@@ -1,10 +1,13 @@
 .root-container {
+
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(18rem, 1fr);
+    /* minmax(0, 2fr) minmax(18rem, 1.5fr) minmax(18rem, 1fr) */
     gap: 1rem;
 
     .deck-import,
-    .deck-statistics {
+    .deck-statistics,
+    .print-control {
         min-width: 0;
         padding: 1rem;
 
@@ -265,5 +268,9 @@
         .deck-import__actions {
             flex-direction: column;
         }
+    }
+
+    .print-control {
+        flex: 1;
     }
 }
