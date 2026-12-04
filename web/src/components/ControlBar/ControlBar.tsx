@@ -14,6 +14,8 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
     const [includeBackSheet, setIncludeBackSheet] = useState(false);
     const [backSheetOrder, setBackSheetOrder] = useState<"Interleaved" | "Grouped">("Interleaved");
     const [reverseBackOrder, setReverseBackOrder] = useState(false);
+    const [mdfcHandling, setMdfcHandling] = useState<"SideBySide" | "FrontFaceOnly">("SideBySide");
+    const [unit, setUnit] = useState<"mm" | "in" | "px">("mm");
     const [cardSizePercent, setCardSizePercent] = useState(100);
     const [gapSpacing, setGapSpacing] = useState(0);
     const [bleedEnabled, setBleedEnabled] = useState(false);
@@ -28,6 +30,29 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
     const baseHeight = 88;
     const scaledWidth = Math.round((baseWidth * cardSizePercent) / 100);
     const scaledHeight = Math.round((baseHeight * cardSizePercent) / 100);
+
+    const mmToIn = (mm: number) => mm / 25.4;
+    const mmToPx = (mm: number) => mm * exportDpi / 25.4;
+    const inToMm = (inches: number) => inches * 25.4;
+    const pxToMm = (px: number) => px * 25.4 / exportDpi;
+
+    const convertDimension = (mm: number) => {
+        switch (unit) {
+            case "in": return mmToIn(mm);
+            case "px": return mmToPx(mm);
+            default: return mm;
+        }
+    };
+
+    const unitLabel = unit === "in" ? "in" : unit === "px" ? "px" : "mm";
+
+    const mmToPxLabel = (mm: number) => Math.round(mm * exportDpi / 25.4);
+    const a4Label = unit === "in" ? "8.27 × 11.69 in"
+        : unit === "px" ? `${mmToPxLabel(210)} × ${mmToPxLabel(297)} px`
+        : "210 × 297 mm";
+    const letterLabel = unit === "in" ? "8.5 × 11 in"
+        : unit === "px" ? `${mmToPxLabel(216)} × ${mmToPxLabel(279)} px`
+        : "216 × 279 mm";
 
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
@@ -65,9 +90,38 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 value={paperType}
                                 onChange={(e) => setPaperType(e.target.value as "A4" | "Letter")}
                             >
-                                <option value="A4">A4</option>
-                                <option value="Letter">Letter</option>
+                                <option value="A4">A4 ({a4Label})</option>
+                                <option value="Letter">Letter ({letterLabel})</option>
                             </select>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Units</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                                <button
+                                    type="button"
+                                    data-active={unit === "mm"}
+                                    onClick={() => setUnit("mm")}
+                                >
+                                    mm
+                                </button>
+                                <button
+                                    type="button"
+                                    data-active={unit === "in"}
+                                    onClick={() => setUnit("in")}
+                                >
+                                    in
+                                </button>
+                                <button
+                                    type="button"
+                                    data-active={unit === "px"}
+                                    onClick={() => setUnit("px")}
+                                >
+                                    px
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -91,7 +145,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                     </button>
                                 </div>
                                 <span className={styles["dimensions-hint"]}>
-                                    {scaledWidth} x {scaledHeight} mm
+                                    {convertDimension(scaledWidth).toFixed(1)} x {convertDimension(scaledHeight).toFixed(1)} {unitLabel}
                                 </span>
                             </div>
                         </div>
@@ -140,8 +194,10 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                             </div>
                             {bleedEnabled && (
                                 <div className={styles["setting-group"]}>
-                                    <div className={styles["setting-row"]}>
-                                        <span className={styles["setting-label"]}>Bleed Width</span>
+                                    <fieldset>
+                                        <legend>Bleed Edge Options</legend>
+                                        <div className={styles["setting-row"]}>
+                                            <span className={styles["setting-label"]}>Bleed Width</span>
                                         <div className={styles["integer-picker"]}>
                                             <button
                                                 type="button"
@@ -152,7 +208,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             <span>{bleedWidth}</span>
                                             <button
                                                 type="button"
-                                                onClick={() => setBleedWidth((p) => p + 1)}
+                                                onClick={() => setBleedWidth((p) => Math.min(3, p + 1))}
                                             >
                                                 +
                                             </button>
@@ -174,6 +230,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             <option value="Pre-bleeded">Pre-bleeded</option>
                                         </select>
                                     </div>
+                                    </fieldset>
                                 </div>
                             )}
                         </div>
@@ -196,8 +253,10 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                             </div>
                             {cutGuidesEnabled && (
                                 <div className={styles["setting-group"]}>
-                                    <div className={styles["setting-row"]}>
-                                        <span className={styles["setting-label"]}>Guide Style</span>
+                                    <fieldset>
+                                        <legend>Cut Guide Options</legend>
+                                        <div className={styles["setting-row"]}>
+                                            <span className={styles["setting-label"]}>Guide Style</span>
                                         <select
                                             value={guideStyle}
                                             onChange={(e) =>
@@ -235,6 +294,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             onChange={(e) => setGuideColor(e.target.value)}
                                         />
                                     </div>
+                                </fieldset>
                                 </div>
                             )}
                         </div>
@@ -285,12 +345,12 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                         <div className={styles["settings-field__controls"]}>
                             <select
                                 value={exportDpi}
-                                onChange={(e) => setExportDpi(e.target.value as 300 | 600 | 800 | 1200)}
+                                onChange={(e) => setExportDpi(e.target.value as unknown as 300 | 600 | 800 | 1200)}
                             >
-                                <option value={300}>300 DPI</option>
-                                <option value={600}>600 DPI</option>
-                                <option value={800}>800 DPI</option>
-                                <option value={1200}>1200 DPI</option>
+                                <option value={300}>300 DPI (Standard)</option>
+                                <option value={600}>600 DPI (High)</option>
+                                <option value={800}>800 DPI (Very High)</option>
+                                <option value={1200}>1200 DPI (Max)</option>
                             </select>
                         </div>
                     </div>
@@ -310,7 +370,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                 </label>
                                 <span className={styles["setting-label"]}>Print card backs on separate sheets</span>
                             </div>
-                            {includeBackSheet && (
+                            {includeBackSheet ? (
                                 <div className={styles["setting-group"]}>
                                     <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
                                         <button
@@ -343,9 +403,27 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                         </div>
                                     )}
                                 </div>
+                            ) : (
+                                <div className={styles["setting-row"]}>
+                                    <label className={styles["toggle-label"]}>
+                                        <input
+                                            type="checkbox"
+                                            role="switch"
+                                            checked={mdfcHandling === "FrontFaceOnly"}
+                                            onChange={() =>
+                                                setMdfcHandling(
+                                                    mdfcHandling === "SideBySide" ? "FrontFaceOnly" : "SideBySide"
+                                                )
+                                            }
+                                        />
+                                        <span />
+                                    </label>
+                                    <span className={styles["setting-label"]}>Include Front Face Only for DFCs</span>
+                                </div>
                             )}
                         </div>
                     </div>
+
                 </div>
             </div>
 

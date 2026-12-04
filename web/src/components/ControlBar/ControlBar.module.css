@@ -241,15 +241,38 @@
                     transition: background-color 100ms, color 100ms;
 
                     &:hover {
-                        background-color: transparent;
+                        background-color: var(--color-neutral-200);
                         color: var(--color-neutral-800);
                     }
 
                     &[data-active="true"] {
                         background: var(--color-primary-500);
                         color: var(--color-neutral-50);
+
+                        &:hover {
+                            background-color: var(--color-primary-600);
+                            color: var(--color-neutral-50);
+                        }
                     }
                 }
+            }
+
+            /* Semantic fieldset groupings for suboptions */
+            .setting-group fieldset {
+                border: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+            }
+
+            .setting-group legend {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--color-neutral-600);
+                padding: 0 0.5rem;
+                width: auto;
             }
 
             input,

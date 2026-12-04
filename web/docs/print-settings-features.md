@@ -34,11 +34,6 @@ Determines output sharpness and scaling fidelity in the generated PDF or image e
 Dropdown / Radio Buttons
 300 DPI, 600 DPI, 800 DPI, 1200 DPI
 
-Measurement Units
-Switches dimension and spacing inputs between metric, imperial, or pixel units.
-Segmented Control / Radio Buttons
-Millimeters (mm), Inches (in), Pixels (px)
-
 Page Orientation & Grid Layout
 Sets sheet orientation and how cards are arranged into rows, columns, and outer page margins.
 Radio Buttons + Integer Steppers / Number Inputs
@@ -79,8 +74,9 @@ The following settings from this spec are documented but **not yet implemented**
 
 - **Black Corners** — Toggle Switch implemented
 - **Export Resolution / DPI** — Dropdown implemented (300, 600, 800, 1200 DPI)
-- **Include Card Backs / Back Sheet** — Toggle Switch implemented (Include Back Sheet), with Back Sheet Order (Interleaved / Grouped) and Reverse Back Page Order suboptions
+- **Include Card Backs / Back Sheet** — Back Sheet toggle, Back Sheet Order, and Reverse Back Page Order implemented. Back Source dropdown (Default proxy back, Custom uploaded image, True DFC backs only) deferred — no card back artwork available yet.
 - **Measurement Units** — Segmented Control / Radio Buttons (mm, in, px) — skipped for now; defaulting to mm
 - **Page Orientation & Grid Layout** — Portrait/Landscape orientation toggle implemented; Grid Rows × Columns and Outer Page Margin deferred
+- **MDFC / Double-Faced Card Handling** — Segmented control implemented (Side by Side / Front Face Only). Visible when Include Back Sheet is disabled.
 
 These can be added later as additional `.print-settings__settings-field` blocks following the existing pattern (label + controls wrapper + optional hint text).
