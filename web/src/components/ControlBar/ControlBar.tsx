@@ -1,8 +1,9 @@
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import type { MtgCard } from "../../model/MtgCard";
-import type { PrintSettings, PaperSize, ExportDpi } from "../../model/PrintSettings";
+import type { PaperSize, ExportDpi } from "../../model/PrintSettings";
 import { defaultPrintSettings, paperSizeDimensions } from "../../model/PrintSettings";
 import styles from "./ControlBar.module.css"
+import DeckStatistics from "../DeckStatistics/DeckStatistics";
 
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
 
@@ -48,8 +49,6 @@ const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExp
 
     const mmToIn = (mm: number) => mm / 25.4;
     const mmToPx = (mm: number) => mm * exportDpi / 25.4;
-    const inToMm = (inches: number) => inches * 25.4;
-    const pxToMm = (px: number) => px * 25.4 / exportDpi;
 
     const convertDimension = (mm: number) => {
         switch (unit) {
@@ -466,14 +465,10 @@ const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExp
                 </div>
             </div>
 
-            <aside className={styles["deck-statistics"]} aria-label="Card statistics">
-                <div className={styles["section-heading"]}>
-                    <h2>Deck Statistics</h2>
-                    <p>A quick overview of your current deck.</p>
-                </div>
-            </aside>
+            <DeckStatistics cardList={cardList} printSettings={printSettings} />
 
         </section>
     );
   }
 export default ControlBar;
+
