@@ -5,6 +5,7 @@ import { default as DeckImport } from "./DeckImport/DeckImport";
 import { default as DeckStatistics } from "./DeckStatistics/DeckStatistics";
 import { default as ManaValueChart } from "./ManaValueChart/ManaValueChart";
 import { default as PrintSettings } from "./PrintSettings/PrintSettings";
+import { default as Toast } from "./Toast/Toast";
 
 export {
     Header,
@@ -14,4 +15,8 @@ export {
     DeckStatistics,
     ManaValueChart,
     PrintSettings,
+    Toast,
 };
+
+export { useToast } from "./Toast/useToast";
+
