@@ -2,6 +2,7 @@ export interface CardIdentifier {
     name: string;
     set?: string;
     collector_number?: string;
+    amount: number;
 }
 
 export interface ScryfallCard {

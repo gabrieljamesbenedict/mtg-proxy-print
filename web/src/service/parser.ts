@@ -44,7 +44,8 @@ export const parseCardList = (cardList: string): CardIdentifier[] => {
         const cardIdentifier: CardIdentifier = {
             name: cardName,
             set: cardSet.substring(1,cardSet.length-1).toLowerCase(),
-            collector_number: cardCollectorNumber
+            collector_number: cardCollectorNumber,
+            amount: amount
         }
 
         cardIdentiferList.push(cardIdentifier)
