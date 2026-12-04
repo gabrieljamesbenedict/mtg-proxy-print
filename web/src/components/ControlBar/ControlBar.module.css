@@ -7,7 +7,7 @@
 
     .deck-import,
     .deck-statistics,
-    .print-control {
+    .print-settings {
         min-width: 0;
         padding: 1rem;
 
@@ -60,48 +60,8 @@
         }
     }
 
-    .button {
-        padding: 0.6rem 1rem;
-
-        border: 1px solid var(--color-neutral-200);
-        border-radius: max(0px, 10px - 0.5rem);
-
-        font-weight: 600;
-        cursor: pointer;
-
-        transition: background-color 100ms, border-color 100ms;
-
-        &:hover {
-            background-color: var(--color-primary-200);
-            border-color: var(--color-primary-200);
-        }
-    }
-
-    .button--primary {
-        color: var(--color-neutral-50);
-        background-color: var(--color-primary-500);
-        border-color: var(--color-primary-500);
-
-        &:hover {
-            background-color: var(--color-primary-600);
-            border-color: var(--color-primary-600);
-        }
-    }
-
-    .section-heading {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-
-        h2 {
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-
-        p {
-            color: var(--color-neutral-600);
-            font-size: 0.9rem;
-        }
+    .print-settings {
+        flex: 1;
     }
 
     .deck-statistics {
@@ -252,8 +212,50 @@
         }
     }
 
-    .print-control {
-        flex: 1;
+    /* Reused Styles */
+
+    .button {
+        padding: 0.6rem 1rem;
+
+        border: 1px solid var(--color-neutral-200);
+        border-radius: max(0px, 10px - 0.5rem);
+
+        font-weight: 600;
+        cursor: pointer;
+
+        transition: background-color 100ms, border-color 100ms;
+
+        &:hover {
+            background-color: var(--color-primary-200);
+            border-color: var(--color-primary-200);
+        }
+    }
+
+    .button--primary {
+        color: var(--color-neutral-50);
+        background-color: var(--color-primary-500);
+        border-color: var(--color-primary-500);
+
+        &:hover {
+            background-color: var(--color-primary-600);
+            border-color: var(--color-primary-600);
+        }
+    }
+
+    .section-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--color-neutral-600);
+            font-size: 0.9rem;
+        }
     }
 
     @media (max-width: 64rem) {

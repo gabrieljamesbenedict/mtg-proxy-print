@@ -28,7 +28,7 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                 </div>
             </div>
 
-            <div className={styles["print-control"]}>
+            <div className={styles["print-settings"]}>
                 <div className={styles["section-heading"]}>
                     <h2>Print Settings</h2>
                     <p>Configure options for printing or exporting to PDF.</p>
