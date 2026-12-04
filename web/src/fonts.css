@@ -1,4 +1,16 @@
 :root {
+  /* UI, buttons, forms, body text — clean, neutral, modern */
   --font-family-sans: "Inter", system-ui, sans-serif;
+
+  /* Code, mana costs, card IDs, technical labels — monospaced */
   --font-family-mono: ui-monospace, "Consolas", monospace;
+
+  /* Card names, set titles, headings — premium serif contrast */
+  --font-family-display: "Clash Display", "Playfair Display", Georgia, serif;
+
+  /* Flavor text, quote boxes, italic notes — elegant serif italics */
+  --font-family-serif-italic: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+
+  /* Small UI labels, rarity tags, set codes — tighter tracking */
+  --font-family-ui: "Inter", system-ui, sans-serif;
 }
