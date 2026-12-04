@@ -386,7 +386,7 @@ const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExp
                         <div className={styles["settings-field__controls"]}>
                             <select
                                 value={exportDpi}
-                                onChange={(e) => setSetting("exportDpi", e.target.value as ExportDpi)}
+                                onChange={(e) => setSetting("exportDpi", e.target.value as unknown as ExportDpi)}
                             >
                                 <option value={300}>300 DPI (Standard)</option>
                                 <option value={600}>600 DPI (High)</option>
@@ -471,52 +471,7 @@ const ControlBar = ({ cardList, printSettings, onSettingsChange, onImport, onExp
                     <h2>Deck Statistics</h2>
                     <p>A quick overview of your current deck.</p>
                 </div>
-
-                <div className={styles["deck-statistics__summary"]}>
-                    <div className={styles["stat-card"]}>
-                        <span>Total cards</span>
-                        <strong>{cardList.length}</strong>
-                    </div>
-                    <div className={styles["stat-card"]}>
-                        <span>Unique cards</span>
-                        <strong>{cardList.length}</strong>
-                    </div>
-                </div>
-
-                <div className={styles["deck-statistics__charts"]}>
-                    <div className={styles["chart-card"]}>
-                        <div className={`${styles["chart-card__chart"]} ${styles["chart-card__chart--colors"]}`} aria-hidden="true">
-                            <span>Colors</span>
-                        </div>
-                        <div className={styles["chart-card__legend"]}>
-                            <h3>Color distribution</h3>
-                            <ul>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--white"]}`} />White</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--blue"]}`} />Blue</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--black"]}`} />Black</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--red"]}`} />Red</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--green"]}`} />Green</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div className={styles["chart-card"]}>
-                        <div className={`${styles["chart-card__chart"]} ${styles["chart-card__chart--types"]}`} aria-hidden="true">
-                            <span>Types</span>
-                        </div>
-                        <div className={styles["chart-card__legend"]}>
-                            <h3>Card types</h3>
-                            <ul>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--creatures"]}`} />Creatures</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--spells"]}`} />Instants &amp; sorceries</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--lands"]}`} />Lands</li>
-                                <li><span className={`${styles["legend-dot"]} ${styles["legend-dot--other"]}`} />Other</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
             </aside>
-
 
         </section>
     );
