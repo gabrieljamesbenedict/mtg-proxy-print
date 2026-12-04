@@ -3,5 +3,6 @@
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0.75rem;
-    align-items: flex-start;
+    align-items: stretch;
+    height: 100%;
 }
