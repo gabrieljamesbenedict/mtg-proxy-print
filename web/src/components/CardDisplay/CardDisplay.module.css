@@ -1,12 +1,14 @@
 .root-container {
+    flex: 1;
+    min-height: 0;
 
     .cardbox-grid {
-
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+        grid-auto-rows: minmax(16rem, auto);
         gap: 0.5rem;
         padding: 0.5rem 0;
-
+        height: 100%;
         .cardbox-grid__card-item {
 
             /* DO NOT CHANGE!!! These are Magic: The Gathering dimensions */
