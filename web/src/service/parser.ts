@@ -41,9 +41,13 @@ export const parseCardList = (cardList: string): CardIdentifier[] => {
         cardSet =               containsUselessData ? cardInfo[cardInfoSize-3] : cardInfo[cardInfoSize-2];
         cardCollectorNumber =   containsUselessData ? cardInfo[cardInfoSize-2] : cardInfo[cardInfoSize-1];
 
+        if (cardSet[0] == '(' && cardSet[cardSet.length-1] == ')') {
+            cardSet = cardSet.substring(1,cardSet.length-1).toLowerCase();
+        }
+
         const cardIdentifier: CardIdentifier = {
             name: cardName,
-            set: cardSet.substring(1,cardSet.length-1).toLowerCase(),
+            set: cardSet,
             collector_number: cardCollectorNumber,
             amount: amount
         }
