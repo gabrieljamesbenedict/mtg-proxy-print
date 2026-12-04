@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./Toast.module.css";
 import { useToast } from "./useToast";
 
@@ -27,26 +27,8 @@ const TYPE_LABEL: Record<ToastType, string> = {
     error: "Error",
 };
 
-const EXIT_MS = 200;
-
 const Toast = ({ toasts }: ToastProps) => {
-    const { setOnDismiss, dismissToast } = useToast();
-    const [exiting, setExiting] = useState<Set<string>>(new Set());
-
-    useEffect(() => {
-        setOnDismiss((id) => {
-            // Mark exiting so the slide-out animation plays
-            setExiting((prev) => new Set([...prev, id]));
-            setTimeout(() => {
-                dismissToast(id);
-                setExiting((prev) => {
-                    const next = new Set(prev);
-                    next.delete(id);
-                    return next;
-                });
-            }, EXIT_MS);
-        });
-    }, [setOnDismiss, dismissToast]);
+    const { exiting, dismissToast } = useToast();
 
     return (
         <div className={styles["toast-container"]} aria-live="polite" aria-label="Notifications">
