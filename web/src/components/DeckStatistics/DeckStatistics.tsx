@@ -7,6 +7,8 @@ import styles from "./DeckStatistics.module.css";
 interface DeckStatisticsProps {
     cardList: MtgCard[];
     printSettings: PrintSettings;
+    onExport?: () => void;
+    onPreview?: () => void;
 }
 
 // WUBRG order for the color bar (includes C/colorless)
@@ -19,7 +21,7 @@ const COLOR_BAR_ORDER = [
     { code: "C" as const, label: "Colorless", color: "#cbd5e1" }, // gray/slate
 ] as const;
 
-const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
+const DeckStatistics = ({ cardList, printSettings, onExport, onPreview }: DeckStatisticsProps) => {
     const {
         totalCards,
         uniqueCards,
@@ -66,17 +68,6 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
                     <span className={styles["stat-value"]}>{avgManaValue.toFixed(2)}</span>
                     <span className={styles["stat-label"]}>Avg. MV</span>
                 </div>
-            </div>
-
-            <div className={styles["print-banner"]}>
-                <span className={styles["print-text"]}>
-                    {printSummary.totalPages === 1 ? "1 Page" : `${printSummary.totalPages} Pages`}
-                    &nbsp;•&nbsp;
-                    {printSummary.cols} x {printSummary.rows}
-                    &nbsp;•&nbsp;
-                    {printSummary.cardsPerPage} cards/page
-                </span>
-                {printSettings.includeBackSheet && <span className={styles["print-text"]}>Incl. Backs</span>}
             </div>
 
             <div className={styles["section"]}>
@@ -143,6 +134,34 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
                         ))}
                     </div>
                 </div>
+            </div>
+
+            <div className={styles["print-banner"]}>
+                <span className={styles["print-text"]}>
+                    {printSummary.totalPages === 1 ? "1 Page" : `${printSummary.totalPages} Pages`}
+                    &nbsp;•&nbsp;
+                    {printSummary.cols} x {printSummary.rows}
+                    &nbsp;•&nbsp;
+                    {printSummary.cardsPerPage} cards/page
+                </span>
+                {printSettings.includeBackSheet && <span className={styles["print-text"]}>Incl. Backs</span>}
+            </div>
+
+            <div className={styles["actions"]}>
+                <button
+                    className={styles["button"]}
+                    type="button"
+                    onClick={onPreview}
+                >
+                    Preview
+                </button>
+                <button
+                    className={`${styles["button"]} ${styles["button--primary"]}`}
+                    type="button"
+                    onClick={onExport}
+                >
+                    Export to PDF
+                </button>
             </div>
         </aside>
     );
