@@ -7,6 +7,17 @@ export interface CardImageSet {
     png?: string;
 }
 
+export interface CardFace {
+    name: string;
+    mana_cost?: string;
+    type_line?: string;
+    oracle_text?: string;
+    power?: string;
+    toughness?: string;
+    loyalty?: string;
+    image_uris?: CardImageSet;
+}
+
 export interface CardInfo {
     manaValue: number;
     typeLine: string;
@@ -30,6 +41,7 @@ export interface MtgCard {
     amount: number;
     images: CardImageSet[];
     info?: CardInfo;
+    faces?: CardFace[];
 }
 
 const buildCardInfo = (scryfallCard: ScryfallCard): CardInfo => {
@@ -85,5 +97,15 @@ export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): Mtg
         amount,
         images,
         info: buildCardInfo(scryfallCard),
+        faces: (scryfallCard.card_faces ?? []).map((face) => ({
+            name: face.name,
+            mana_cost: face.mana_cost,
+            type_line: face.type_line,
+            oracle_text: face.oracle_text,
+            power: face.power,
+            toughness: face.toughness,
+            loyalty: face.loyalty,
+            image_uris: face.image_uris,
+        })),
     };
 };
