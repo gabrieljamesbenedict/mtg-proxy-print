@@ -72,13 +72,16 @@
         min-height: 0;
 
         .print-settings__settings-form {
+
+            padding-bottom: 1rem;
+            padding-right: 12px;
+
             flex: 1;
 
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
             min-height: 0;
-            padding-bottom: 1rem;
 
             overflow-x: hidden;
             overflow-y: scroll;
