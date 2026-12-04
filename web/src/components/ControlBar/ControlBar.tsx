@@ -31,10 +31,13 @@ const ControlBar = ({
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
             <DeckImport onImport={onImport} onClear={onClear} onSearchCard={onSearchCard} />
-            <PrintSettingsComponent printSettings={printSettings} onSettingsChange={onSettingsChange} />
             <DeckStatistics
                 cardList={cardList}
                 printSettings={printSettings}
+            />
+            <PrintSettingsComponent
+                printSettings={printSettings}
+                onSettingsChange={onSettingsChange}
                 onExport={onExport}
                 onPreview={onPreview}
             />

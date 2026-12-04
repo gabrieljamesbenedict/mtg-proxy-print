@@ -4,33 +4,74 @@
 
     height: 100%;
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
 
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
 
-    border: 1px solid #e2e8f0;
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    color: var(--color-primary-900);
+    background-color: var(--color-neutral-50);
+    border: 1px solid var(--color-neutral-200);
+    border-radius: 10px;
+    box-shadow: 0 8px 16px var(--color-neutral-200);
 
-    .section-header {
+    .section-heading {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        flex-shrink: 0;
 
-        .title {
+        h2 {
             font-size: 1.2rem;
             font-weight: 600;
-            color: #0f172a;
-            margin: 0;
         }
 
-        .subtitle {
+        p {
+            color: var(--color-neutral-600);
             font-size: 0.9rem;
-            color: #64748b;
-            margin: 0;
+        }
+    }
+
+    .deck-statistics__body {
+        padding-top: 0.75rem;
+        padding-bottom: 1rem;
+        padding-right: 12px;
+
+        flex: 1;
+        min-height: 0;
+
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        border-top: 1px solid var(--color-neutral-200);
+        border-bottom: 1px solid var(--color-neutral-200);
+        background-color: var(--color-neutral-50);
+
+        /* Custom scrollbar */
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-neutral-300) var(--color-neutral-100);
+
+        &::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: var(--color-neutral-100);
+            border-radius: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: var(--color-neutral-300);
+            border-radius: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb:hover {
+            background: var(--color-neutral-400);
         }
     }
 
@@ -40,8 +81,8 @@
         gap: 0.5rem;
 
         .stat-tile {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background-color: var(--color-neutral-100);
+            border: 1px solid var(--color-neutral-200);
             border-radius: 8px;
             padding: 0.625rem 0.75rem;
             display: flex;
@@ -52,64 +93,29 @@
                 font-size: 1.25rem;
                 font-weight: 700;
                 font-variant-numeric: tabular-nums;
-                color: #0f172a;
+                color: var(--color-primary-900);
             }
 
             .stat-label {
                 font-size: 0.75rem;
-                color: #64748b;
+                color: var(--color-neutral-600);
             }
         }
     }
 
     .print-banner {
-        background-color: #eff6ff;
-        border: 1px solid #bfdbfe;
+        background-color: var(--color-primary-50);
+        border: 1px solid var(--color-primary-200);
         border-radius: 8px;
         padding: 0.5rem 0.75rem;
         font-size: 0.8125rem;
-        color: #1e3a8a;
+        color: var(--color-primary-700);
         display: flex;
         gap: 0.5rem;
         align-items: center;
 
         .print-text {
             white-space: nowrap;
-        }
-    }
-
-    .actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.5rem;
-        margin-top: auto;
-    }
-
-    .button {
-        padding: 0.6rem 1rem;
-
-        border: 1px solid var(--color-neutral-200);
-        border-radius: max(0px, 10px - 0.5rem);
-
-        font-weight: 600;
-        cursor: pointer;
-
-        transition: background-color 100ms, border-color 100ms;
-
-        &:hover {
-            background-color: var(--color-primary-200);
-            border-color: var(--color-primary-200);
-        }
-    }
-
-    .button--primary {
-        color: var(--color-neutral-50);
-        background-color: var(--color-primary-500);
-        border-color: var(--color-primary-500);
-
-        &:hover {
-            background-color: var(--color-primary-600);
-            border-color: var(--color-primary-600);
         }
     }
 
@@ -127,13 +133,15 @@
             .section-title {
                 font-size: 0.875rem;
                 font-weight: 600;
-                color: #0f172a;
+                color: var(--color-neutral-700);
                 margin: 0;
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
             }
 
             .section-count {
                 font-size: 0.8125rem;
-                color: #64748b;
+                color: var(--color-neutral-600);
                 font-variant-numeric: tabular-nums;
             }
         }
@@ -148,7 +156,7 @@
             height: 8px;
             border-radius: 999px;
             overflow: hidden;
-            background-color: #f1f5f9;
+            background-color: var(--color-neutral-100);
             display: flex;
 
             .segment {
@@ -175,13 +183,13 @@
                 }
 
                 .legend-name {
-                    color: #334155;
+                    color: var(--color-neutral-700);
                 }
 
                 .legend-count {
                     margin-left: auto;
                     font-variant-numeric: tabular-nums;
-                    color: #64748b;
+                    color: var(--color-neutral-500);
                 }
             }
         }
@@ -196,7 +204,7 @@
             height: 8px;
             border-radius: 999px;
             overflow: hidden;
-            background-color: #f1f5f9;
+            background-color: var(--color-neutral-100);
             display: flex;
 
             .segment {
@@ -223,15 +231,15 @@
                 }
 
                 .legend-name {
-                    color: #334155;
+                    color: var(--color-neutral-700);
                     font-weight: 500;
-                    text-transform: uppercase;
                     letter-spacing: 0.02em;
+                    text-transform: uppercase;
                 }
 
                 .legend-count {
                     font-variant-numeric: tabular-nums;
-                    color: #64748b;
+                    color: var(--color-neutral-500);
                 }
             }
         }

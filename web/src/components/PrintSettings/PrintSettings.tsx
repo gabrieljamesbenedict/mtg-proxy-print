@@ -7,9 +7,11 @@ type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
 interface PrintSettingsProps {
     printSettings: PrintSettingsValue;
     onSettingsChange: (settings: PrintSettingsValue) => void;
+    onExport?: () => void;
+    onPreview?: () => void;
 }
 
-const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) => {
+const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }: PrintSettingsProps) => {
     const {
         paperSize,
         pageOrientation,
@@ -408,7 +410,27 @@ const PrintSettings = ({ printSettings, onSettingsChange }: PrintSettingsProps) 
                         )}
                     </div>
                 </div>
+            </div>
 
+            <div className={styles["print-settings__actions"]}>
+                {onPreview && (
+                    <button
+                        className={styles["button"]}
+                        type="button"
+                        onClick={onPreview}
+                    >
+                        Preview
+                    </button>
+                )}
+                {onExport && (
+                    <button
+                        className={`${styles["button"]} ${styles["button--primary"]}`}
+                        type="button"
+                        onClick={onExport}
+                    >
+                        Export to PDF
+                    </button>
+                )}
             </div>
         </div>
     );
