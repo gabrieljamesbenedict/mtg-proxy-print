@@ -1,6 +1,5 @@
 import axios from "axios"
-import type { CardIdentifier } from "../model";
-import type { MtgCard } from "../model";
+import type { CardIdentifier, MtgCard, ScryfallCard } from "../model";
 import { mapToLocalModel } from "../model";
 
 const SCRYFALL_ENDPOINT = "https://api.scryfall.com"
@@ -34,47 +33,80 @@ export const getCardCollection = async (identifierList: CardIdentifier[]): Promi
     const totalResponse: MtgCard[] = [];
     const notFound: CardIdentifier[] = [];
 
-    for (const chunk of chunks) {
-        const identifiersWithoutAmount = chunk.map(({ amount, ...identifiers }) => identifiers);
+    const normalizeFront = (name: string): string =>
+        name.split(/\/\/|\//)[0].trim().toLowerCase();
+
+    const namesMatch = (inputName: string, card: ScryfallCard): boolean => {
+        const inputLower = inputName.trim().toLowerCase();
+        const cardLower = card.name.toLowerCase();
+        if (inputLower === cardLower) return true;
+
+        const cardFront = normalizeFront(card.name);
+        if (inputLower === cardFront) return true;
+
+        return normalizeFront(inputName) === cardFront;
+    };
+
+    for (let c = 0; c < chunks.length; c++) {
+        const chunk = chunks[c];
+        const identifiersWithoutAmount = chunk.map(({ amount, name, ...identifiers }) => ({
+            ...identifiers,
+            name: name.split(/\/\/|\//)[0].trim(),
+        }));
         const response = await SCRYFALL_API.post(
             "cards/collection",
             {
                 identifiers: identifiersWithoutAmount
             }
         );
-        const scryfallCards = response.data.data as any[];
-        // Scryfall returns a `not_found` list for identifiers it couldn't match.
-        const notFoundIdentifiers = response.data.not_found as any[] ?? [];
+        const scryfallCards = (response.data.data as ScryfallCard[]) ?? [];
+        const remainingChunk = [...chunk];
 
-        // Build a lookup of found identifiers (name + set + collector_number) to
-        // preserve the original `amount` for each successfully read card.
-        const foundKeys = new Set(
-            scryfallCards.map((c) => `${c.name}|${c.set ?? ""}|${c.collector_number ?? ""}`)
-        );
+        const consumeMatch = (card: ScryfallCard): CardIdentifier | undefined => {
+            const cardSetLower = card.set.toLowerCase();
+            const cardCnLower = card.collector_number.toLowerCase();
 
-        for (let i = 0; i < scryfallCards.length; i++) {
-            const chunkIdentifier = chunk[i];
-            totalResponse.push(mapToLocalModel(scryfallCards[i], chunkIdentifier.amount));
-        }
+            let idx = remainingChunk.findIndex(
+                (item) =>
+                    Boolean(item.set && item.collector_number) &&
+                    item.set!.toLowerCase() === cardSetLower &&
+                    item.collector_number!.toLowerCase() === cardCnLower
+            );
 
-        for (const missing of notFoundIdentifiers) {
-            const key = `${missing.name}|${missing.set ?? ""}|${missing.collector_number ?? ""}`;
-            if (!foundKeys.has(key)) {
-                const original = chunk.find(
-                    (c) => c.name === missing.name
-                        && (c.set ?? "") === (missing.set ?? "")
-                        && (c.collector_number ?? "") === (missing.collector_number ?? "")
+            if (idx === -1) {
+                idx = remainingChunk.findIndex(
+                    (item) =>
+                        Boolean(item.set && item.name) &&
+                        item.set!.toLowerCase() === cardSetLower &&
+                        namesMatch(item.name!, card)
                 );
-                if (original) {
-                    notFound.push(original);
-                } else {
-                    notFound.push({ ...missing, amount: 1 });
-                }
             }
+
+            if (idx === -1) {
+                idx = remainingChunk.findIndex(
+                    (item) =>
+                        Boolean(item.name) &&
+                        namesMatch(item.name!, card)
+                );
+            }
+
+            if (idx !== -1) {
+                return remainingChunk.splice(idx, 1)[0];
+            }
+            return undefined;
+        };
+
+        for (const card of scryfallCards) {
+            const matchedIdentifier = consumeMatch(card);
+            totalResponse.push(mapToLocalModel(card, matchedIdentifier?.amount ?? 1));
         }
 
-        await new Promise((resolve) => setTimeout(resolve, 500)); // IMPORTANT!!! Scryfall has an API rate limit of 500ms between each request
+        notFound.push(...remainingChunk);
+
+        if (c < chunks.length - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 500));
+        }
     }
 
     return { cards: totalResponse, notFound };
-}
+};
