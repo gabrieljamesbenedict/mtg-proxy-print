@@ -1,62 +1,103 @@
 import type { CardIdentifier } from "../model/ScryfallCard";
+import { setCodes } from "./setCodes";
+
+const AMOUNT_PREFIX = /^(?:\d+x?|\d+)\s+/i;
+const COLLECTOR_NUM = /(?:^|\s)#?(\d+)\s*$/;
+const SET_BRACKETS = /\s*\[([^\]]+)\]\s*$/;
+const SET_PARENS = /\s*\(([^)]+)\)\s*/;
+const SET_PLAIN = /\s+([A-Za-z0-9]{2,4})\s*$/;
 
 export const parseCardList = (cardList: string): CardIdentifier[] => {
-    const cardListArray = cardList.split("\n");
-    const cardIdentiferList: CardIdentifier[] = [];
-    for (const card of cardListArray) {
+    const cardIdentifierList: CardIdentifier[] = [];
+    const rawCardInputs: string[] = cardList.trim().split("\n");
 
-        let amount: number;
-        let cardName: string;
-        let cardSet: string;
-        let cardCollectorNumber: string;
+    for (const rawInput of rawCardInputs) {
+        const line = rawInput.trim();
+        if (!line) continue;
 
-        const cardInfo = card.trim().split(" ");
-        const cardInfoSize = cardInfo.length;
+        let rest = line;
+        let amount = 1;
+        let setCode: string | undefined;
+        let collectorNumber: string | undefined;
 
-        let containsUselessData = false
-        if (
-            cardInfo[cardInfoSize-1] == "*F*"
-            || cardInfo[cardInfoSize-1] == "*E*"
-            || cardInfo[cardInfoSize-1] == "*S*"
-            || cardInfo[cardInfoSize-1] == "*GF*"
-            || cardInfo[cardInfoSize-1] == "*SE*"
-            || cardInfo[cardInfoSize-1] == "*CM*"
-            || cardInfo[cardInfoSize-1] == "*E*"
-        ) {
-            containsUselessData = true
+        // Parse leading amount (e.g. "4x " or "4 ")
+        const amountMatch = rest.match(AMOUNT_PREFIX);
+        if (amountMatch) {
+            amount = parseInt(amountMatch[0].replace(/x$/i, "").trim(), 10);
+            rest = rest.slice(amountMatch[0].length);
         }
 
-        let containsAmount = true;
-        if (/^\d+x?$/.test(cardInfo[0])) {
-            amount = parseInt(cardInfo[0]);
-        } else {
-            amount = 1;
-            containsAmount = false;
+        // Strip trailing set codes and collector numbers from the end.
+        // Loop because stripping one may reveal another (e.g. "Card [SET] 123"
+        // or "Card 123 [SET]").
+        let changed = true;
+        while (changed && rest.trim()) {
+            changed = false;
+            const trimmed = rest.trimEnd();
+
+            // Trailing collector number: "#123" or " 123"
+            const cnMatch = trimmed.match(COLLECTOR_NUM);
+            if (cnMatch) {
+                const before = trimmed.slice(0, cnMatch.index).trimEnd();
+                if (before) {
+                    collectorNumber = cnMatch[1];
+                    rest = before;
+                    changed = true;
+                    continue;
+                }
+            }
+
+            // Trailing bracketed set code: "[M21]"
+            const bracketMatch = trimmed.match(SET_BRACKETS);
+            if (bracketMatch) {
+                const candidate = bracketMatch[1].toLowerCase();
+                if (setCodes.has(candidate)) {
+                    setCode = candidate;
+                    rest = trimmed.slice(0, bracketMatch.index).trimEnd();
+                    changed = true;
+                    continue;
+                }
+            }
+
+            // Parenthesized set code: "(M21)" — can appear anywhere, e.g.
+            // "Trazyn the Infinite (40K) 65"
+            const parenMatch = trimmed.match(SET_PARENS);
+            if (parenMatch && parenMatch.index !== undefined) {
+                const candidate = parenMatch[1].toLowerCase();
+                if (setCodes.has(candidate)) {
+                    setCode = candidate;
+                    rest = trimmed
+                        .slice(0, parenMatch.index)
+                        .concat(trimmed.slice(parenMatch.index + parenMatch[0].length))
+                        .trimEnd();
+                    changed = true;
+                    continue;
+                }
+            }
+
+            // Trailing plain set code: " M21" (validated against known set codes)
+            const plainMatch = trimmed.match(SET_PLAIN);
+            if (plainMatch) {
+                const candidate = plainMatch[1].toLowerCase();
+                if (setCodes.has(candidate)) {
+                    setCode = candidate;
+                    rest = trimmed.slice(0, plainMatch.index).trimEnd();
+                    changed = true;
+                    continue;
+                }
+            }
         }
 
-        const nameStart = containsAmount ? 1 : 0;
-        const nameEnd = containsUselessData ? cardInfoSize-3 : cardInfoSize-2;
-        cardName = cardInfo.slice(nameStart, nameEnd).join(" ")
+        const name = rest.trim();
+        if (!name) continue;
 
-        cardSet =               containsUselessData ? cardInfo[cardInfoSize-3] : cardInfo[cardInfoSize-2];
-        cardCollectorNumber =   containsUselessData ? cardInfo[cardInfoSize-2] : cardInfo[cardInfoSize-1];
-
-        if (cardSet[0] == '(' && cardSet[cardSet.length-1] == ')') {
-            cardSet = cardSet.substring(1,cardSet.length-1).toLowerCase();
-        }
-
-        const cardIdentifier: CardIdentifier = {
-            name: cardName,
-            set: cardSet,
-            collector_number: cardCollectorNumber,
-            amount: amount
-        }
-
-        cardIdentiferList.push(cardIdentifier)
+        cardIdentifierList.push({
+            amount,
+            name,
+            ...(setCode ? { set: setCode } : {}),
+            ...(collectorNumber ? { collector_number: collectorNumber } : {}),
+        });
     }
-    return cardIdentiferList
-}
 
-export const testMethod = () => {
-    alert("Hello World")
-}
+    return cardIdentifierList;
+};
