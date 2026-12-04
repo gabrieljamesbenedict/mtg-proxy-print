@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styles from "./Toast.module.css";
+import { useToast } from "./useToast";
 
 type ToastType = "info" | "success" | "error";
 
@@ -12,7 +13,6 @@ interface ToastItem {
 
 interface ToastProps {
     toasts: ToastItem[];
-    onDismiss: (id: string) => void;
 }
 
 const TYPE_CLASS: Record<ToastType, string> = {
@@ -29,22 +29,24 @@ const TYPE_LABEL: Record<ToastType, string> = {
 
 const EXIT_MS = 200;
 
-const Toast = ({ toasts, onDismiss }: ToastProps) => {
-    if (toasts.length === 0) return null;
-
+const Toast = ({ toasts }: ToastProps) => {
+    const { setOnDismiss, dismissToast } = useToast();
     const [exiting, setExiting] = useState<Set<string>>(new Set());
 
-    const handleDismiss = (id: string) => {
-        setExiting((prev) => new Set([...prev, id]));
-        setTimeout(() => {
-            onDismiss(id);
-            setExiting((prev) => {
-                const next = new Set(prev);
-                next.delete(id);
-                return next;
-            });
-        }, EXIT_MS);
-    };
+    useEffect(() => {
+        setOnDismiss((id) => {
+            // Mark exiting so the slide-out animation plays
+            setExiting((prev) => new Set([...prev, id]));
+            setTimeout(() => {
+                dismissToast(id);
+                setExiting((prev) => {
+                    const next = new Set(prev);
+                    next.delete(id);
+                    return next;
+                });
+            }, EXIT_MS);
+        });
+    }, [setOnDismiss, dismissToast]);
 
     return (
         <div className={styles["toast-container"]} aria-live="polite" aria-label="Notifications">
@@ -62,7 +64,7 @@ const Toast = ({ toasts, onDismiss }: ToastProps) => {
                         className={styles["toast__dismiss"]}
                         type="button"
                         aria-label="Dismiss notification"
-                        onClick={() => handleDismiss(toast.id)}
+                        onClick={() => dismissToast(toast.id)}
                     >
                         ×
                     </button>
