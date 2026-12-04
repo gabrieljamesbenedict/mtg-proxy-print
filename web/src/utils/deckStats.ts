@@ -119,7 +119,7 @@ export const calculateDeckStats = (cardList: MtgCard[]) => {
     }
 
     const nonLandCount = totalCards - landCount;
-    const uniqueCards = cardList.length;
+    const uniqueCards = new Set(cardList.map((c) => c.id)).size;
 
     // Average mana value (non-land)
     let manaValueSum = 0;
@@ -196,6 +196,7 @@ const categorizeType = (typeLine: string): string => {
 
 export const calculatePrintSummary = (
     totalCards: number,
+    cardList: MtgCard[],
     printSettings: PrintSettings,
 ): PrintSummary => {
     const { paperSize, pageOrientation, cardSizePercent, gapSpacing, bleedEnabled, bleedWidth, includeBackSheet } = printSettings;
@@ -219,9 +220,20 @@ export const calculatePrintSummary = (
     const cardsPerPage = cols * rows;
 
     // Count double-faced cards that occupy 2 slots when SideBySide and no back sheet.
-    // CardInfo does not expose faces on this model, so we conservatively treat each
-    // card as a single printable slot unless the model is extended.
     let printableCardSlots = totalCards;
+    if (printSettings.mdfcHandling === "SideBySide" && !printSettings.includeBackSheet) {
+        let dfcCount = 0;
+        for (const card of cardList) {
+            const qty = getQuantity(card);
+            const hasFaces = Array.isArray(card.faces) && card.faces.length > 1;
+            // Fallback: inspect image count (face images) if faces not yet populated.
+            const hasMultipleImages = Array.isArray(card.images) && card.images.length > 1;
+            if (hasFaces || hasMultipleImages) {
+                dfcCount += qty;
+            }
+        }
+        printableCardSlots = totalCards + dfcCount; // each DFC adds one extra slot
+    }
 
     const frontPages = totalCards === 0 ? 0 : Math.ceil(printableCardSlots / cardsPerPage);
     const totalPages = includeBackSheet ? frontPages * 2 : frontPages;

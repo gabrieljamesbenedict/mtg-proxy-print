@@ -33,7 +33,7 @@ const DeckStatistics = ({ cardList, printSettings, onExport, onPreview }: DeckSt
         colorItems,
     } = calculateDeckStats(cardList);
 
-    const printSummary = calculatePrintSummary(totalCards, printSettings);
+    const printSummary = calculatePrintSummary(totalCards, cardList, printSettings);
 
     const totalTypeCount = typeItems.reduce((sum, item) => sum + item.count, 0);
 
@@ -148,20 +148,24 @@ const DeckStatistics = ({ cardList, printSettings, onExport, onPreview }: DeckSt
             </div>
 
             <div className={styles["actions"]}>
-                <button
-                    className={styles["button"]}
-                    type="button"
-                    onClick={onPreview}
-                >
-                    Preview
-                </button>
-                <button
-                    className={`${styles["button"]} ${styles["button--primary"]}`}
-                    type="button"
-                    onClick={onExport}
-                >
-                    Export to PDF
-                </button>
+                {onPreview && (
+                    <button
+                        className={styles["button"]}
+                        type="button"
+                        onClick={onPreview}
+                    >
+                        Preview
+                    </button>
+                )}
+                {onExport && (
+                    <button
+                        className={`${styles["button"]} ${styles["button--primary"]}`}
+                        type="button"
+                        onClick={onExport}
+                    >
+                        Export to PDF
+                    </button>
+                )}
             </div>
         </aside>
     );
