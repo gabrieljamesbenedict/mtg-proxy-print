@@ -1,3 +1,3 @@
 export { parseCardList } from "./parser";
-export { getCardCollection } from "./scryfall";
+export { getCardCollection, type CardReadResult } from "./scryfall";
 export { setCodes } from "./setCodes";
