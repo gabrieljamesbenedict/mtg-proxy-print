@@ -1,4 +1,3 @@
-import { useState } from "react";
 import styles from "./Toast.module.css";
 import { useToast } from "./useToast";
 
@@ -28,7 +27,13 @@ const TYPE_LABEL: Record<ToastType, string> = {
 };
 
 const Toast = ({ toasts }: ToastProps) => {
-    const { exiting, dismissToast } = useToast();
+    const { exiting, markExited, dismissToast } = useToast();
+
+    const handleAnimationEnd = (id: string) => {
+        // Once the exit animation completes, clear the exiting state so
+        // the toast doesn't flicker back in on the next render.
+        markExited(id);
+    };
 
     return (
         <div className={styles["toast-container"]} aria-live="polite" aria-label="Notifications">
@@ -39,6 +44,7 @@ const Toast = ({ toasts }: ToastProps) => {
                         exiting.has(toast.id) ? styles["toast--exit"] : ""
                     }`}
                     role="alert"
+                    onAnimationEnd={() => handleAnimationEnd(toast.id)}
                 >
                     <span className={styles["toast__visually-hidden"]}>{TYPE_LABEL[toast.type]}</span>
                     <span className={styles["toast__message"]}>{toast.message}</span>
