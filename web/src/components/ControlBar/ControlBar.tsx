@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ScryfallCard } from "../../model/ScryfallCard";
 import styles from "./ControlBar.module.css"
 
@@ -6,6 +7,22 @@ interface ControlBarProps {
 }
 
 const ControlBar = ({ cardList }: ControlBarProps) => {
+    const [paperType, setPaperType] = useState<"A4" | "Letter">("A4");
+    const [cardSizePercent, setCardSizePercent] = useState(100);
+    const [gapSpacing, setGapSpacing] = useState(0);
+    const [bleedEnabled, setBleedEnabled] = useState(false);
+    const [bleedWidth, setBleedWidth] = useState(0);
+    const [bleedStyle, setBleedStyle] = useState<"Black" | "Mirrored" | "Pre-bleeded">("Black");
+    const [cutGuidesEnabled, setCutGuidesEnabled] = useState(false);
+    const [guideStyle, setGuideStyle] = useState<"Corner" | "Grid">("Corner");
+    const [guideWidth, setGuideWidth] = useState(1);
+    const [guideColor, setGuideColor] = useState("#000000");
+
+    const baseWidth = 63;
+    const baseHeight = 88;
+    const scaledWidth = Math.round((baseWidth * cardSizePercent) / 100);
+    const scaledHeight = Math.round((baseHeight * cardSizePercent) / 100);
+
     return (
         <section className={styles["root-container"]} aria-label="Deck controls and statistics">
             <div className={styles["deck-import"]}>
@@ -32,6 +49,190 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                 <div className={styles["section-heading"]}>
                     <h2>Print Settings</h2>
                     <p>Configure options for printing or exporting to PDF.</p>
+                </div>
+
+                <div className={styles["print-settings__settings-form"]}>
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Paper Type</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <select
+                                value={paperType}
+                                onChange={(e) => setPaperType(e.target.value as "A4" | "Letter")}
+                            >
+                                <option value="A4">A4</option>
+                                <option value="Letter">Letter</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Card Size</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <div className={styles["integer-picker"]}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCardSizePercent((p) => Math.max(1, p - 1))}
+                                    >
+                                        −
+                                    </button>
+                                    <span>{cardSizePercent}%</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCardSizePercent((p) => p + 1)}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                                <span className={styles["dimensions-hint"]}>
+                                    {scaledWidth} x {scaledHeight} mm
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Gap / Card Spacing</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <div className={styles["integer-picker"]}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setGapSpacing((p) => Math.max(0, p - 1))}
+                                    >
+                                        −
+                                    </button>
+                                    <span>{gapSpacing}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setGapSpacing((p) => p + 1)}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                                <span className={styles["dimensions-hint"]}>
+                                    {gapSpacing} mm
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Bleed Edge</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <label className={styles["toggle-label"]}>
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        checked={bleedEnabled}
+                                        onChange={() => setBleedEnabled(!bleedEnabled)}
+                                    />
+                                    <span />
+                                </label>
+                                <span className={styles["setting-label"]}>Enable Bleed</span>
+                            </div>
+                            {bleedEnabled && (
+                                <div className={styles["setting-group"]}>
+                                    <div className={styles["setting-row"]}>
+                                        <span className={styles["setting-label"]}>Bleed Width</span>
+                                        <div className={styles["integer-picker"]}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setBleedWidth((p) => Math.max(0, p - 1))}
+                                            >
+                                                −
+                                            </button>
+                                            <span>{bleedWidth}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setBleedWidth((p) => p + 1)}
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                        <span className={styles["dimensions-hint"]}>
+                                            mm (0–3)
+                                        </span>
+                                    </div>
+                                    <div className={styles["setting-row"]}>
+                                        <span className={styles["setting-label"]}>Bleed Style</span>
+                                        <select
+                                            value={bleedStyle}
+                                            onChange={(e) =>
+                                                setBleedStyle(e.target.value as "Black" | "Mirrored" | "Pre-bleeded")
+                                            }
+                                        >
+                                            <option value="Black">Black</option>
+                                            <option value="Mirrored">Mirrored</option>
+                                            <option value="Pre-bleeded">Pre-bleeded</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Cut Guides & Crop Marks</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <label className={styles["toggle-label"]}>
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        checked={cutGuidesEnabled}
+                                        onChange={() => setCutGuidesEnabled(!cutGuidesEnabled)}
+                                    />
+                                    <span />
+                                </label>
+                                <span className={styles["setting-label"]}>Enable Cut Guides</span>
+                            </div>
+                            {cutGuidesEnabled && (
+                                <div className={styles["setting-group"]}>
+                                    <div className={styles["setting-row"]}>
+                                        <span className={styles["setting-label"]}>Guide Style</span>
+                                        <select
+                                            value={guideStyle}
+                                            onChange={(e) =>
+                                                setGuideStyle(e.target.value as "Corner" | "Grid")
+                                            }
+                                        >
+                                            <option value="Corner">Corner Crop Marks</option>
+                                            <option value="Grid">Full Grid Lines</option>
+                                        </select>
+                                    </div>
+                                    <div className={styles["setting-row"]}>
+                                        <span className={styles["setting-label"]}>Guide Width</span>
+                                        <div className={styles["integer-picker"]}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setGuideWidth((p) => Math.max(0, p - 1))}
+                                            >
+                                                −
+                                            </button>
+                                            <span>{guideWidth}</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setGuideWidth((p) => p + 1)}
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                        <span className={styles["dimensions-hint"]}>px</span>
+                                    </div>
+                                    <div className={styles["setting-row"]}>
+                                        <span className={styles["setting-label"]}>Guide Color</span>
+                                        <input
+                                            type="color"
+                                            value={guideColor}
+                                            onChange={(e) => setGuideColor(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -89,6 +290,5 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
 
         </section>
     );
-}
- 
+  }
 export default ControlBar;
