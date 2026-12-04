@@ -77,8 +77,10 @@ Side-by-Side (adjacent on front sheets), Front Face Only, or Append Backs at End
 
 The following settings from this spec are documented but **not yet implemented** in the ControlBar UI:
 
-- **Export Resolution / DPI** — Dropdown / Radio Buttons (300, 600, 800, 1200 DPI)
+- **Black Corners** — Toggle Switch implemented
+- **Export Resolution / DPI** — Dropdown implemented (300, 600, 800, 1200 DPI)
+- **Include Card Backs / Back Sheet** — Toggle Switch implemented (Include Back Sheet), with Back Sheet Order (Interleaved / Grouped) and Reverse Back Page Order suboptions
 - **Measurement Units** — Segmented Control / Radio Buttons (mm, in, px) — skipped for now; defaulting to mm
-- **Page Orientation & Grid Layout** — Radio Buttons + Integer Steppers (Portrait/Landscape, Rows × Columns, Outer Page Margin)
+- **Page Orientation & Grid Layout** — Portrait/Landscape orientation toggle implemented; Grid Rows × Columns and Outer Page Margin deferred
 
 These can be added later as additional `.print-settings__settings-field` blocks following the existing pattern (label + controls wrapper + optional hint text).

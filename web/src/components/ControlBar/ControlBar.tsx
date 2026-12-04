@@ -8,6 +8,12 @@ interface ControlBarProps {
 
 const ControlBar = ({ cardList }: ControlBarProps) => {
     const [paperType, setPaperType] = useState<"A4" | "Letter">("A4");
+    const [pageOrientation, setPageOrientation] = useState<"Portrait" | "Landscape">("Portrait");
+    const [blackCornersEnabled, setBlackCornersEnabled] = useState(false);
+    const [exportDpi, setExportDpi] = useState<300 | 600 | 800 | 1200>(300);
+    const [includeBackSheet, setIncludeBackSheet] = useState(false);
+    const [backSheetOrder, setBackSheetOrder] = useState<"Interleaved" | "Grouped">("Interleaved");
+    const [reverseBackOrder, setReverseBackOrder] = useState(false);
     const [cardSizePercent, setCardSizePercent] = useState(100);
     const [gapSpacing, setGapSpacing] = useState(0);
     const [bleedEnabled, setBleedEnabled] = useState(false);
@@ -229,6 +235,113 @@ const ControlBar = ({ cardList }: ControlBarProps) => {
                                             onChange={(e) => setGuideColor(e.target.value)}
                                         />
                                     </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Orientation</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                                <button
+                                    type="button"
+                                    data-active={pageOrientation === "Portrait"}
+                                    onClick={() => setPageOrientation("Portrait")}
+                                >
+                                    Portrait
+                                </button>
+                                <button
+                                    type="button"
+                                    data-active={pageOrientation === "Landscape"}
+                                    onClick={() => setPageOrientation("Landscape")}
+                                >
+                                    Landscape
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Black Corners</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <label className={styles["toggle-label"]}>
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        checked={blackCornersEnabled}
+                                        onChange={() => setBlackCornersEnabled(!blackCornersEnabled)}
+                                    />
+                                    <span />
+                                </label>
+                                <span className={styles["setting-label"]}>Enable Black Corners</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Export Resolution</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <select
+                                value={exportDpi}
+                                onChange={(e) => setExportDpi(e.target.value as 300 | 600 | 800 | 1200)}
+                            >
+                                <option value={300}>300 DPI</option>
+                                <option value={600}>600 DPI</option>
+                                <option value={800}>800 DPI</option>
+                                <option value={1200}>1200 DPI</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className={styles["print-settings__settings-field"]}>
+                        <label className={styles["settings-field__label"]}>Include Back Sheet</label>
+                        <div className={styles["settings-field__controls"]}>
+                            <div className={styles["setting-row"]}>
+                                <label className={styles["toggle-label"]}>
+                                    <input
+                                        type="checkbox"
+                                        role="switch"
+                                        checked={includeBackSheet}
+                                        onChange={() => setIncludeBackSheet(!includeBackSheet)}
+                                    />
+                                    <span />
+                                </label>
+                                <span className={styles["setting-label"]}>Print card backs on separate sheets</span>
+                            </div>
+                            {includeBackSheet && (
+                                <div className={styles["setting-group"]}>
+                                    <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                                        <button
+                                            type="button"
+                                            data-active={backSheetOrder === "Interleaved"}
+                                            onClick={() => setBackSheetOrder("Interleaved")}
+                                        >
+                                            Interleaved
+                                        </button>
+                                        <button
+                                            type="button"
+                                            data-active={backSheetOrder === "Grouped"}
+                                            onClick={() => setBackSheetOrder("Grouped")}
+                                        >
+                                            Grouped
+                                        </button>
+                                    </div>
+                                    {backSheetOrder === "Grouped" && (
+                                        <div className={styles["setting-row"]}>
+                                            <label className={styles["toggle-label"]}>
+                                                <input
+                                                    type="checkbox"
+                                                    role="switch"
+                                                    checked={reverseBackOrder}
+                                                    onChange={() => setReverseBackOrder(!reverseBackOrder)}
+                                                />
+                                                <span />
+                                            </label>
+                                            <span className={styles["setting-label"]}>Reverse Back Page Order</span>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>

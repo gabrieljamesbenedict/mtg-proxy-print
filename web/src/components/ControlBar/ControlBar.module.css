@@ -220,6 +220,38 @@
                 gap: 0.4rem;
             }
 
+            .setting-row--segmented {
+                display: flex;
+                background: var(--color-neutral-100);
+                border: 1px solid var(--color-neutral-200);
+                border-radius: 6px;
+                padding: 2px;
+                gap: 2px;
+
+                button {
+                    flex: 1;
+                    border: none;
+                    border-radius: 4px;
+                    background: transparent;
+                    color: var(--color-neutral-600);
+                    font-size: 0.85rem;
+                    font-weight: 600;
+                    padding: 0.4rem 0;
+                    cursor: pointer;
+                    transition: background-color 100ms, color 100ms;
+
+                    &:hover {
+                        background-color: transparent;
+                        color: var(--color-neutral-800);
+                    }
+
+                    &[data-active="true"] {
+                        background: var(--color-primary-500);
+                        color: var(--color-neutral-50);
+                    }
+                }
+            }
+
             input,
             select {
 
