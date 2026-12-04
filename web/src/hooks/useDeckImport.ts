@@ -1,12 +1,16 @@
 import { useCallback } from "react";
-import { useToast } from "../components/Toast/useToast";
-import { useCardList } from "./useCardList";
+import type { ToastType } from "../components/Toast/Toast";
 import { parseCardList, getCardCollection } from "../service";
 import type { CardIdentifier, MtgCard } from "../model";
 
-export const useDeckImport = () => {
-    const { showToast, dismissToast } = useToast();
-    const { addCardList } = useCardList();
+interface UseDeckImportDeps {
+    addCardList: (cards: MtgCard[]) => void;
+    showToast: (message: string, type?: ToastType, persistent?: boolean) => string;
+    dismissToast: (id: string) => void;
+}
+
+export const useDeckImport = (deps: UseDeckImportDeps) => {
+    const { addCardList, showToast, dismissToast } = deps;
 
     const importDecklist = useCallback(
         async (input: string): Promise<void> => {

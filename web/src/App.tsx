@@ -5,13 +5,13 @@ import type { PrintSettings } from "./model";
 import { usePrintSettings, useCardList, useDeckImport } from "./hooks";
 
 const App = () => {
-    const { cardList, clearCardList } = useCardList();
+    const { cardList, addCardList, clearCardList } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast } = useToast();
-    const { importDecklist } = useDeckImport();
+    const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
 
     const onImport = async (input: string) => {
-        importDecklist(input);
+        await importDecklist(input);
     };
 
     const onExport = () => {
