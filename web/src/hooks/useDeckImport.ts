@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useToast } from "../components/Toast/useToast";
 import { useCardList } from "./useCardList";
 import { parseCardList, getCardCollection } from "../service";
+import type { CardIdentifier, MtgCard } from "../model";
 
 export const useDeckImport = () => {
     const { showToast, dismissToast } = useToast();
@@ -12,7 +13,9 @@ export const useDeckImport = () => {
             const t = showToast("Importing deck...", "info", true);
             try {
                 const identifiers = parseCardList(input);
-                const { cards, notFound } = await getCardCollection(identifiers);
+                const result = await getCardCollection(identifiers);
+                const cards: MtgCard[] = result.cards ?? [];
+                const notFound: CardIdentifier[] = result.notFound ?? [];
                 addCardList(cards);
                 dismissToast(t);
 
