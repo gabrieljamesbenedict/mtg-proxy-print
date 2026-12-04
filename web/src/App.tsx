@@ -7,7 +7,7 @@ import { usePrintSettings, useCardList, useDeckImport } from "./hooks";
 const App = () => {
     const { cardList, addCardList, clearCardList } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
-    const { toasts, showToast, dismissToast } = useToast();
+    const { toasts, showToast, dismissToast, pauseToast, resumeToast } = useToast();
     const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
 
     const onImport = async (input: string) => {
@@ -16,13 +16,13 @@ const App = () => {
 
     const onExport = () => {
         console.log("Export to PDF", { printSettings, cardList });
-        showToast("Export to PDF started", "info");
-        setTimeout(() => showToast("Export to PDF completed", "success"), 1200);
+        showToast("Export to PDF started", { type: "info" });
+        setTimeout(() => showToast("Export to PDF completed", { type: "success" }), 1200);
     };
 
     const onClear = () => {
         clearCardList();
-        showToast("Deck cleared", "success");
+        showToast("Deck cleared", { type: "success" });
     };
 
     const onSettingsChange = (settings: PrintSettings) => {
@@ -41,13 +41,18 @@ const App = () => {
                         onImport={onImport}
                         onExport={onExport}
                         onClear={onClear}
-                        onPreview={() => showToast("Preview coming soon", "info")}
-                        onSearchCard={() => showToast("Search Card coming soon", "info")}
+                        onPreview={() => showToast("Preview coming soon", { type: "info" })}
+                        onSearchCard={() => showToast("Search Card coming soon", { type: "info" })}
                     />
                     <CardDisplay cardDisplayList={cardList}/>
                 </div>
             </div>
-            <Toast toasts={toasts} dismissToast={dismissToast} />
+            <Toast
+                toasts={toasts}
+                dismissToast={dismissToast}
+                pauseToast={pauseToast}
+                resumeToast={resumeToast}
+            />
         </>
     );
 }

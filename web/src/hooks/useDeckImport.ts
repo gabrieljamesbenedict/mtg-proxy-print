@@ -1,11 +1,10 @@
 import { useCallback } from "react";
-import type { ToastType } from "../components/Toast/Toast";
+import type { CardIdentifier, MtgCard, ToastOptions } from "../model";
 import { parseCardList, getCardCollection } from "../service";
-import type { CardIdentifier, MtgCard } from "../model";
 
 interface UseDeckImportDeps {
     addCardList: (cards: MtgCard[]) => void;
-    showToast: (message: string, type?: ToastType, persistent?: boolean) => string;
+    showToast: (message: string, options?: ToastOptions) => string;
     dismissToast: (id: string) => void;
 }
 
@@ -14,7 +13,7 @@ export const useDeckImport = (deps: UseDeckImportDeps) => {
 
     const importDecklist = useCallback(
         async (input: string): Promise<void> => {
-            const t = showToast("Importing deck...", "info", true);
+            const t = showToast("Importing deck...", { type: "info", persistent: true });
             try {
                 const identifiers = parseCardList(input);
                 const result = await getCardCollection(identifiers);
@@ -28,10 +27,10 @@ export const useDeckImport = (deps: UseDeckImportDeps) => {
                 if (notFound.length > 0) {
                     message += ` — ${notFound.length} card${notFound.length !== 1 ? "s" : ""} not found: ${notFoundNames}`;
                 }
-                showToast(notFound.length > 0 ? message : `Import completed: ${cards.length} cards`, notFound.length > 0 ? "warning" : "success");
+                showToast(message, { type: notFound.length > 0 ? "warning" : "success" });
             } catch (error) {
                 dismissToast(t);
-                showToast("Import failed", "error");
+                showToast("Import failed", { type: "error" });
             }
         },
         [addCardList, showToast, dismissToast]
