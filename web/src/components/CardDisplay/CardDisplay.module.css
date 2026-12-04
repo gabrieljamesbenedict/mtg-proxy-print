@@ -1,11 +1,6 @@
 .root-container {
 
-    flex: 1;
-    min-height: 0;
-
     .cardbox-grid {
-
-        /* margin: 0 10vw; */
 
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
