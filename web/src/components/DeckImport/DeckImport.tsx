@@ -4,9 +4,10 @@ import styles from "./DeckImport.module.css";
 interface DeckImportProps {
     onImport: (decklist: string) => void;
     onExport: () => void;
+    onClear?: () => void;
 }
 
-const DeckImport = ({ onImport, onExport }: DeckImportProps) => {
+const DeckImport = ({ onImport, onExport, onClear }: DeckImportProps) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     return (
@@ -26,14 +27,14 @@ const DeckImport = ({ onImport, onExport }: DeckImportProps) => {
 
             <div className={styles["deck-import__actions"]}>
                 <button
-                    className={styles["button"]}
+                    className={`${styles["button"]} ${styles["button--clear"]}`}
                     type="button"
                     onClick={() => {
-                        const name = window.prompt("Card name");
-                        if (name) onImport(name);
+                        onClear?.();
+                        textareaRef.current!.value = "";
                     }}
                 >
-                    Add Card
+                    Clear
                 </button>
                 <button
                     className={styles["button"]}

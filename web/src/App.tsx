@@ -6,7 +6,7 @@ import { usePrintSettings, useCardList } from "./hooks";
 import { parseCardList, getCardCollection } from "./service";
 
 const App = () => {
-    const { cardList, addCardList } = useCardList();
+    const { cardList, addCardList, clearCardList } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
 
     const onImport = async (input: string) => {
@@ -38,6 +38,7 @@ const App = () => {
                         onSettingsChange={onSettingsChange}
                         onImport={onImport}
                         onExport={onExport}
+                        onClear={clearCardList}
                     />
                     <CardDisplay cardDisplayList={cardList}/>
                 </div>

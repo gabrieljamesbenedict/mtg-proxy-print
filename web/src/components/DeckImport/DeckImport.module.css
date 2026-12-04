@@ -94,6 +94,14 @@
     }
 }
 
+.button--clear {
+    &:hover {
+        color: var(--color-error-900);
+        background-color: var(--color-error-200);
+        border-color: var(--color-error-200);
+    }
+}
+
 @media (max-width: 32rem) {
     .deck-import__actions {
         flex-direction: column;
