@@ -58,7 +58,7 @@ const App = () => {
                     <CardDisplay cardDisplayList={cardList}/>
                 </div>
             </div>
-            <Toast toasts={toasts} />
+            <Toast toasts={toasts} dismissToast={dismissToast} />
         </>
     );
 }

@@ -1,5 +1,4 @@
 import styles from "./Toast.module.css";
-import { useToast } from "./useToast";
 
 type ToastType = "info" | "success" | "error";
 
@@ -12,6 +11,7 @@ interface ToastItem {
 
 interface ToastProps {
     toasts: ToastItem[];
+    dismissToast: (id: string) => void;
 }
 
 const TYPE_CLASS: Record<ToastType, string> = {
@@ -26,25 +26,14 @@ const TYPE_LABEL: Record<ToastType, string> = {
     error: "Error",
 };
 
-const Toast = ({ toasts }: ToastProps) => {
-    const { exiting, markExited, dismissToast } = useToast();
-
-    const handleAnimationEnd = (id: string) => {
-        // Once the exit animation completes, clear the exiting state so
-        // the toast doesn't flicker back in on the next render.
-        markExited(id);
-    };
-
+const Toast = ({ toasts, dismissToast }: ToastProps) => {
     return (
         <div className={styles["toast-container"]} aria-live="polite" aria-label="Notifications">
             {toasts.map((toast) => (
                 <div
                     key={toast.id}
-                    className={`${styles["toast"]} ${TYPE_CLASS[toast.type]} ${
-                        exiting.has(toast.id) ? styles["toast--exit"] : ""
-                    }`}
+                    className={`${styles["toast"]} ${TYPE_CLASS[toast.type]}`}
                     role="alert"
-                    onAnimationEnd={() => handleAnimationEnd(toast.id)}
                 >
                     <span className={styles["toast__visually-hidden"]}>{TYPE_LABEL[toast.type]}</span>
                     <span className={styles["toast__message"]}>{toast.message}</span>
