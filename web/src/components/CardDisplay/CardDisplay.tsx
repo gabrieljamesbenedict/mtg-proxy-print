@@ -1,8 +1,8 @@
-import type { ScryfallCard } from "../../model/ScryfallCard";
+import type { MtgCard } from "../../model/MtgCard";
 import styles from "./CardDisplay.module.css"
 
 interface CardDisplayProps {
-    cardDisplayList: ScryfallCard[];
+    cardDisplayList: MtgCard[];
 }
 
 const CardDisplay = ({ cardDisplayList }: CardDisplayProps) => {
@@ -13,7 +13,7 @@ const CardDisplay = ({ cardDisplayList }: CardDisplayProps) => {
                     {
                         cardDisplayList.map(
                             (card, index) => {
-                                const gridImageURI = card.image_uris?.grid;
+                                const gridImageURI = card.images?.[0]?.grid;
                                 const cardAlt = `${card.name} ${card.set} ${card.collector_number}`
                                 const cardTitle = `${card.name} (${card.set.toUpperCase()}) ${card.collector_number}`
                                 return (

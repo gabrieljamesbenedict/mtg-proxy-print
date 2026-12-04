@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import type { ScryfallCard } from "../../model/ScryfallCard";
+import type { MtgCard } from "../../model/MtgCard";
 import type { PrintSettings, PaperSize, ExportDpi } from "../../model/PrintSettings";
 import { defaultPrintSettings, paperSizeDimensions } from "../../model/PrintSettings";
 import styles from "./ControlBar.module.css"
@@ -7,7 +7,7 @@ import styles from "./ControlBar.module.css"
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
 
 interface ControlBarProps {
-    cardList: ScryfallCard[];
+    cardList: MtgCard[];
     printSettings: PrintSettingsValue;
     onSettingsChange: (settings: PrintSettingsValue) => void;
     onImport: (decklist: string) => void;
