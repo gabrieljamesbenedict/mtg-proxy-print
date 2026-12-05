@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { MtgCard } from "../../model";
+import { useModal } from "../../hooks";
+import CardMenuModal from "../Modal/CardMenuModal";
 import styles from "./CardDisplay.module.css"
 
 interface CardDisplayProps {
@@ -10,30 +12,7 @@ interface CardDisplayProps {
 
 const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisplayProps) => {
     const [openMenuCardId, setOpenMenuCardId] = useState<string | null>(null);
-    const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (openMenuCardId === null) return;
-            const target = event.target as Node;
-            if (!target) return;
-            let node: Node | null = target;
-            while (node) {
-                if ((node as HTMLElement).classList?.contains?.(styles["cardbox-grid__card-item"])) {
-                    return;
-                }
-                if ((node as HTMLElement).classList?.contains?.(styles["cardbox-grid__card-menu-overlay"])) {
-                    return;
-                }
-                node = node.parentNode;
-            }
-            setOpenMenuCardId(null);
-            setMenuPosition(null);
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [openMenuCardId]);
+    const { isOpen, open: openMenu, close: closeMenu } = useModal();
 
     const uniqueCards = useMemo(() => {
         const byKey = new Map<string, MtgCard>();
@@ -59,6 +38,7 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                 removeCard(cardId);
                 break;
         }
+        closeMenu();
         setOpenMenuCardId(null);
     };
 
@@ -165,13 +145,8 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                                             className={styles["cardbox-grid__card-btn--menu"]}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                if (isMenuOpen) {
-                                                    setOpenMenuCardId(null);
-                                                    setMenuPosition(null);
-                                                } else {
-                                                    setMenuPosition({ x: e.clientX, y: e.clientY });
-                                                    setOpenMenuCardId(key);
-                                                }
+                                                openMenu();
+                                                setOpenMenuCardId(key);
                                             }}
                                             aria-label={isMenuOpen ? "Close options" : "Open options"}
                                         >
@@ -191,50 +166,6 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                                             </svg>
                                         </button>
                                     </div>
-
-                                    {isMenuOpen && menuPosition && (
-                                        <div className={styles["cardbox-grid__card-menu-overlay"]} onClick={() => {
-                                            setOpenMenuCardId(null);
-                                            setMenuPosition(null);
-                                        }}>
-                                            <div
-                                                className={styles["cardbox-grid__card-menu"]}
-                                                style={{ left: menuPosition.x, top: menuPosition.y }}
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                <button
-                                                    type="button"
-                                                    className={styles["cardbox-grid__card-menu-item"]}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(key, "increment");
-                                                    }}
-                                                >
-                                                    <span>+1</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={styles["cardbox-grid__card-menu-item"]}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(key, "decrement");
-                                                    }}
-                                                >
-                                                    <span>-1</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={`${styles["cardbox-grid__card-menu-item"]} ${styles["cardbox-grid__card-menu-item--delete"]}`}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleMenuAction(key, "removeAll");
-                                                    }}
-                                                >
-                                                    <span>Remove all</span>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             );
                         })
@@ -245,6 +176,23 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                     </div>
                 </div>
             </div>
+
+            {openMenuCardId !== null && (
+                <CardMenuModal
+                    isOpen={isOpen}
+                    onClose={() => {
+                        closeMenu();
+                        setOpenMenuCardId(null);
+                    }}
+                    cardName={uniqueCards.find((card) => {
+                        const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
+                        return key === openMenuCardId;
+                    })?.name ?? ""}
+                    onIncrement={() => handleMenuAction(openMenuCardId, "increment")}
+                    onDecrement={() => handleMenuAction(openMenuCardId, "decrement")}
+                    onRemoveAll={() => handleMenuAction(openMenuCardId, "removeAll")}
+                />
+            )}
         </>
     );
 };

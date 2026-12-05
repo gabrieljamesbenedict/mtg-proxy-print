@@ -2,13 +2,15 @@ import { Header, ControlBar, CardDisplay, Toast, useToast } from "./components";
 
 import styles from "./App.module.css"
 import type { PrintSettings } from "./model";
-import { usePrintSettings, useCardList, useDeckImport } from "./hooks";
+import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks";
+import SearchCardModal from "./components/Modal/SearchCardModal";
 
 const App = () => {
     const { cardList, addCardList, clearCardList, removeCard, updateCardAmountByDelta } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast, pauseToast, resumeToast } = useToast();
     const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
+    const { isOpen: isSearchOpen, open: openSearch, close: closeSearch } = useModal();
 
     const onImport = async (input: string) => {
         await importDecklist(input);
@@ -18,6 +20,11 @@ const App = () => {
         console.log("Export to PDF", { printSettings, cardList });
         showToast("Export to PDF started", { type: "info" });
         setTimeout(() => showToast("Export to PDF completed", { type: "success" }), 1200);
+    };
+
+    const onSearchCard = (cardName: string) => {
+        console.log("Search card:", cardName);
+        closeSearch();
     };
 
     const onClear = () => {
@@ -44,7 +51,7 @@ const App = () => {
                         removeCard={removeCard}
                         updateCardAmountByDelta={updateCardAmountByDelta}
                         onPreview={() => showToast("Preview coming soon", { type: "info" })}
-                        onSearchCard={() => showToast("Search Card coming soon", { type: "info" })}
+                        onSearchCard={openSearch}
                     />
                     <CardDisplay
                         cardList={cardList}
@@ -58,6 +65,11 @@ const App = () => {
                 dismissToast={dismissToast}
                 pauseToast={pauseToast}
                 resumeToast={resumeToast}
+            />
+            <SearchCardModal
+                isOpen={isSearchOpen}
+                onClose={closeSearch}
+                onSearchCard={onSearchCard}
             />
         </>
     );
