@@ -49,11 +49,40 @@ export const useCardList = () => {
         });
     }, []);
 
+    const updateCardAmount = useCallback((id: string, amount: number): void => {
+        setCardList((prev) => {
+            const found = prev.some((card) => card.id === id);
+            if (!found) return prev;
+
+            const next = prev
+                .map((card) => (card.id === id ? { ...card, amount } : card))
+                .filter((card) => card.amount > 0);
+
+            saveCardList(next);
+            return next;
+        });
+    }, []);
+
+    const updateCardAmountByDelta = useCallback((id: string, delta: number): void => {
+        setCardList((prev) => {
+            const found = prev.find((card) => card.id === id);
+            if (!found) return prev;
+
+            const nextAmount = Math.max(1, (found.amount ?? 1) + delta);
+            const next = prev
+                .map((card) => (card.id === id ? { ...card, amount: nextAmount } : card))
+                .filter((card) => card.amount > 0);
+
+            saveCardList(next);
+            return next;
+        });
+    }, []);
+
     const clearCardList = useCallback((): void => {
         saveCardList([]);
         setCardList([]);
     }, []);
 
-    return { cardList, addCard, addCardList, removeCard, clearCardList };
+    return { cardList, addCard, addCardList, removeCard, updateCardAmount, updateCardAmountByDelta, clearCardList };
 };
 
