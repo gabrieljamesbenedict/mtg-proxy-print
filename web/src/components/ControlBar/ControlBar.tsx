@@ -14,6 +14,8 @@ interface ControlBarProps {
     onImport: (decklist: string) => void;
     onExport?: () => void;
     onClear: () => void;
+    removeCard: (id: string) => void;
+    updateCardAmountByDelta: (id: string, delta: number) => void;
     onPreview?: () => void;
     onSearchCard?: () => void;
 }
@@ -25,6 +27,8 @@ const ControlBar = ({
     onImport,
     onExport,
     onClear,
+    removeCard,
+    updateCardAmountByDelta,
     onPreview,
     onSearchCard,
 }: ControlBarProps) => {

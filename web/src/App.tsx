@@ -5,7 +5,7 @@ import type { PrintSettings } from "./model";
 import { usePrintSettings, useCardList, useDeckImport } from "./hooks";
 
 const App = () => {
-    const { cardList, addCardList, clearCardList } = useCardList();
+    const { cardList, addCardList, clearCardList, removeCard, updateCardAmountByDelta } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast, pauseToast, resumeToast } = useToast();
     const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
@@ -41,10 +41,16 @@ const App = () => {
                         onImport={onImport}
                         onExport={onExport}
                         onClear={onClear}
+                        removeCard={removeCard}
+                        updateCardAmountByDelta={updateCardAmountByDelta}
                         onPreview={() => showToast("Preview coming soon", { type: "info" })}
                         onSearchCard={() => showToast("Search Card coming soon", { type: "info" })}
                     />
-                    <CardDisplay cardDisplayList={cardList}/>
+                    <CardDisplay
+                        cardList={cardList}
+                        removeCard={removeCard}
+                        updateCardAmountByDelta={updateCardAmountByDelta}
+                    />
                 </div>
             </div>
             <Toast
