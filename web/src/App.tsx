@@ -5,6 +5,7 @@ import styles from "./App.module.css";
 import type { MtgCard, PrintSettings } from "./model";
 import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks";
 import { SearchCardModal } from "./components/Modal";
+import { downloadPdf, exportDeckToPdf } from "./service";
 
 const App = () => {
     const {
@@ -25,10 +26,22 @@ const App = () => {
         await importDecklist(input);
     };
 
-    const onExport = () => {
-        console.log("Export to PDF", { printSettings, cardList });
-        showToast("Export to PDF started", { type: "info" });
-        setTimeout(() => showToast("Export to PDF completed", { type: "success" }), 1200);
+    const onExport = async () => {
+        if (cardList.length === 0) {
+            showToast("Add cards to your deck before exporting", { type: "warning" });
+            return;
+        }
+
+        const toastId = showToast("Generating PDF...", { type: "info", persistent: true });
+        try {
+            const pdfBytes = await exportDeckToPdf(cardList, printSettings);
+            downloadPdf(pdfBytes, "mtg-proxies.pdf");
+            dismissToast(toastId);
+            showToast("Export to PDF completed", { type: "success" });
+        } catch (error) {
+            dismissToast(toastId);
+            showToast("Export to PDF failed", { type: "error" });
+        }
     };
 
     const handleAddSearchedCard = (card: MtgCard) => {
