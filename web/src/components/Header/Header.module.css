@@ -13,6 +13,11 @@
         font-family: var(--font-family-sans);
         color: var(--color-neutral-50);
 
+        .header__title-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
         .header__navigation-bar {
             .navigation-bar__list {
                 display: flex;
