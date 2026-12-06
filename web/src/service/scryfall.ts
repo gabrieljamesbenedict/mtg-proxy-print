@@ -247,3 +247,89 @@ export const searchCards = async (params: CardSearchParams): Promise<CardSearchR
         throw error;
     }
 };
+
+export type PrintingSort = "released" | "set" | "rarity" | "artist";
+
+export interface PrintingSearchParams {
+    cardName: string;
+    setQuery?: string;
+    rarity?: string;
+    frame?: string;
+    borderColor?: string;
+    fullArtOnly?: boolean;
+    sortBy: PrintingSort;
+    sortDir: CardSearchDirection;
+    page?: number;
+    signal?: AbortSignal;
+}
+
+export const buildPrintingsQuery = (
+    params: Pick<
+        PrintingSearchParams,
+        "cardName" | "setQuery" | "rarity" | "frame" | "borderColor" | "fullArtOnly"
+    >
+): string => {
+    const trimmedName = params.cardName.trim();
+    if (!trimmedName) return "";
+
+    const escapedName = trimmedName.replace(/"/g, '\\"');
+    const parts: string[] = [`!"${escapedName}"`];
+
+    if (params.setQuery?.trim()) {
+        parts.push(`s:${params.setQuery.trim().toLowerCase()}`);
+    }
+
+    if (params.rarity) {
+        parts.push(`r:${params.rarity.toLowerCase()}`);
+    }
+
+    if (params.borderColor) {
+        parts.push(`border:${params.borderColor.toLowerCase()}`);
+    }
+
+    if (params.frame) {
+        parts.push(`frame:${params.frame.toLowerCase()}`);
+    }
+
+    if (params.fullArtOnly) {
+        parts.push("is:fullart");
+    }
+
+    return parts.join(" ");
+};
+
+export const searchCardPrintings = async (
+    params: PrintingSearchParams
+): Promise<CardSearchResult> => {
+    const q = buildPrintingsQuery(params);
+    if (!q) {
+        return { cards: [], totalCards: 0, hasMore: false };
+    }
+
+    try {
+        const response = await SCRYFALL_API.get("cards/search", {
+            params: {
+                q,
+                unique: "prints",
+                order: params.sortBy,
+                dir: params.sortDir,
+                page: params.page ?? 1,
+            },
+            signal: params.signal,
+        });
+
+        const scryfallCards = (response.data.data as ScryfallCard[]) ?? [];
+        const cards = scryfallCards.map((card) => mapToLocalModel(card, 1));
+
+        return {
+            cards,
+            totalCards: response.data.total_cards ?? cards.length,
+            hasMore: Boolean(response.data.has_more),
+        };
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+            return { cards: [], totalCards: 0, hasMore: false };
+        }
+        throw error;
+    }
+};

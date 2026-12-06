@@ -4,6 +4,8 @@ export {
     searchCards,
     buildScryfallQuery,
     sortSearchCards,
+    searchCardPrintings,
+    buildPrintingsQuery,
     type CardReadResult,
     type CardSearchSort,
     type CardSearchDirection,
@@ -11,5 +13,7 @@ export {
     type ManaValueFilter,
     type CardSearchParams,
     type CardSearchResult,
+    type PrintingSort,
+    type PrintingSearchParams,
 } from "./scryfall";
 export { setCodes } from "./setCodes";

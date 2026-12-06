@@ -27,6 +27,9 @@ export interface ScryfallCard {
     colors: string[];
     artist?: string;
     edhrec_rank?: number;
+    released_at?: string;
+    frame?: string;
+    border_color?: string;
 
     set_name: string;
     set: string;

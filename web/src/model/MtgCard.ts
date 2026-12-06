@@ -12,6 +12,7 @@ export interface CardFace {
     mana_cost?: string;
     type_line?: string;
     oracle_text?: string;
+    flavor_text?: string;
     power?: string;
     toughness?: string;
     loyalty?: string;
@@ -22,6 +23,7 @@ export interface CardInfo {
     manaValue: number;
     typeLine: string;
     oracleText?: string;
+    flavorText?: string;
     colorIdentity: string[];
     colors: string[];
     manaCost?: string;
@@ -31,6 +33,7 @@ export interface CardInfo {
     artist?: string;
     rarity?: string;
     setName?: string;
+    releasedAt?: string;
     edhrecRank?: number;
 }
 
@@ -52,6 +55,7 @@ const buildCardInfo = (scryfallCard: ScryfallCard): CardInfo => {
         manaValue: scryfallCard.cmc,
         typeLine: scryfallCard.type_line,
         oracleText: scryfallCard.oracle_text ?? face?.oracle_text,
+        flavorText: scryfallCard.flavor_text ?? face?.flavor_text,
         colorIdentity: scryfallCard.color_identity,
         colors: scryfallCard.colors,
         manaCost: scryfallCard.mana_cost ?? face?.mana_cost,
@@ -61,6 +65,7 @@ const buildCardInfo = (scryfallCard: ScryfallCard): CardInfo => {
         artist: scryfallCard.artist ?? face?.artist,
         rarity: scryfallCard.rarity,
         setName: scryfallCard.set_name,
+        releasedAt: scryfallCard.released_at,
         edhrecRank: scryfallCard.edhrec_rank,
     };
 };
@@ -108,6 +113,7 @@ export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): Mtg
             mana_cost: face.mana_cost,
             type_line: face.type_line,
             oracle_text: face.oracle_text,
+            flavor_text: face.flavor_text,
             power: face.power,
             toughness: face.toughness,
             loyalty: face.loyalty,
