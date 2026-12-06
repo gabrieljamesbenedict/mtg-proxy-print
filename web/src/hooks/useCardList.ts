@@ -30,7 +30,15 @@ export const useCardList = () => {
 
     const addCard = useCallback((card: MtgCard): void => {
         setCardList((prev) => {
-            const next = [...prev, card];
+            const existingIndex = prev.findIndex((c) => c.id === card.id);
+            const next =
+                existingIndex !== -1
+                    ? prev.map((c, idx) =>
+                          idx === existingIndex
+                              ? { ...c, amount: (c.amount ?? 1) + (card.amount ?? 1) }
+                              : c
+                      )
+                    : [...prev, card];
             saveCardList(next);
             return next;
         });
