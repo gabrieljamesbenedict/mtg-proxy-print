@@ -93,7 +93,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                 <div className={styles.printSettings__settingsField}>
                     <label className={styles.settingsField__label}>Units</label>
                     <div className={styles.settingsField__controls}>
-                        <div className={cn(styles.settingRow, styles.settingRow__segmented)}>
+                        <div className={cn(styles.settingRow, styles.settingRowSegmented)}>
                             <button
                                 type="button"
                                 data-active={unit === "mm"}
@@ -293,7 +293,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                 <div className={styles.printSettings__settingsField}>
                     <label className={styles.settingsField__label}>Orientation</label>
                     <div className={styles.settingsField__controls}>
-                        <div className={cn(styles.settingRow, styles.settingRow__segmented)}>
+                        <div className={cn(styles.settingRow, styles.settingRowSegmented)}>
                             <button
                                 type="button"
                                 data-active={pageOrientation === "Portrait"}
@@ -362,7 +362,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                         </div>
                         {includeBackSheet ? (
                             <div className={styles.settingGroup}>
-                                <div className={cn(styles.settingRow, styles.settingRow__segmented)}>
+                                <div className={cn(styles.settingRow, styles.settingRowSegmented)}>
                                     <button
                                         type="button"
                                         data-active={backSheetOrder === "Interleaved"}
