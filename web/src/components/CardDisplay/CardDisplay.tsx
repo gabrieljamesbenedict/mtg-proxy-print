@@ -9,9 +9,10 @@ interface CardDisplayProps {
     cardList: MtgCard[];
     removeCard: (id: string) => void;
     updateCardAmountByDelta: (id: string, delta: number) => void;
+    onSearchCard?: () => void;
 }
 
-const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisplayProps) => {
+const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCard }: CardDisplayProps) => {
     const [openMenuCardId, setOpenMenuCardId] = useState<string | null>(null);
     const { isOpen, open: openMenu, close: closeMenu } = useModal();
 
@@ -171,7 +172,19 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                             );
                         })
                     }
-                    <div key="add-card" className={cn(styles.cardboxGridCardItem, styles.cardboxGridCardItemInput)}>
+                    <div
+                        key="add-card"
+                        className={cn(styles.cardboxGridCardItem, styles.cardboxGridCardItemInput)}
+                        role="button"
+                        tabIndex={0}
+                        onClick={onSearchCard}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onSearchCard?.();
+                            }
+                        }}
+                    >
                         <p>Add a card</p>
                         <p>Or drag an image here</p>
                     </div>

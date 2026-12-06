@@ -2,12 +2,12 @@ import { Header, ControlBar, CardDisplay, Toast, useToast } from "./components";
 
 import styles from "./App.module.css";
 
-import type { PrintSettings } from "./model";
+import type { MtgCard, PrintSettings } from "./model";
 import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks";
-import SearchCardModal from "./components/Modal/SearchCardModal";
+import { SearchCardModal } from "./components/Modal";
 
 const App = () => {
-    const { cardList, addCardList, clearCardList, removeCard, updateCardAmountByDelta } = useCardList();
+    const { cardList, addCard, addCardList, clearCardList, removeCard, updateCardAmountByDelta } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast, pauseToast, resumeToast } = useToast();
     const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
@@ -23,9 +23,11 @@ const App = () => {
         setTimeout(() => showToast("Export to PDF completed", { type: "success" }), 1200);
     };
 
-    const onSearchCard = (cardName: string) => {
-        console.log("Search card:", cardName);
-        closeSearch();
+    const handleAddSearchedCard = (card: MtgCard) => {
+        addCard(card);
+        const qty = card.amount ?? 1;
+        const prefix = qty > 1 ? `${qty}x ` : "";
+        showToast(`Added ${prefix}"${card.name}" to deck`, { type: "success" });
     };
 
     const onClear = () => {
@@ -58,6 +60,7 @@ const App = () => {
                         cardList={cardList}
                         removeCard={removeCard}
                         updateCardAmountByDelta={updateCardAmountByDelta}
+                        onSearchCard={openSearch}
                     />
                 </div>
             </div>
@@ -70,7 +73,8 @@ const App = () => {
             <SearchCardModal
                 isOpen={isSearchOpen}
                 onClose={closeSearch}
-                onSearchCard={onSearchCard}
+                onAddCard={handleAddSearchedCard}
+                cardList={cardList}
             />
         </>
     );
