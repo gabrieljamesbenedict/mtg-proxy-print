@@ -1,4 +1,6 @@
 import { useEffect, useCallback, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "../../utils";
 import styles from "./Modal.module.css";
 
 export interface ModalProps {
@@ -7,6 +9,8 @@ export interface ModalProps {
     children: ReactNode;
     closeOnBackdropClick?: boolean;
     closeOnEscape?: boolean;
+    className?: string;
+    ariaLabelledBy?: string;
 }
 
 const Modal = ({
@@ -15,6 +19,8 @@ const Modal = ({
     children,
     closeOnBackdropClick = true,
     closeOnEscape = true,
+    className,
+    ariaLabelledBy,
 }: ModalProps) => {
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
@@ -37,17 +43,19 @@ const Modal = ({
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <div className={styles.modalOverlay} onClick={closeOnBackdropClick ? onClose : undefined}>
             <div
-                className={styles.modalContainer}
+                className={cn(styles.modalContainer, className)}
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={ariaLabelledBy}
                 onClick={(e) => e.stopPropagation()}
             >
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
