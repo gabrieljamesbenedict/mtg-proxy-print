@@ -59,12 +59,12 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                             const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
                             const isMenuOpen = openMenuCardId === key;
                             return (
-                                <div key={key} className={styles.cardboxGrid__CardItem}>
+                                <div key={key} className={styles.cardboxGridCardItem}>
                                     <img src={gridImageURI} alt={cardAlt} title={cardTitle} />
 
                                     {card.amount > 1 && (
                                         <span
-                                            className={styles.cardboxGrid__CardBadge}
+                                            className={styles.cardboxGridCardBadge}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 handleBadgeClick(card);
@@ -74,7 +74,7 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                                         </span>
                                     )}
 
-                                    <div className={styles.cardboxGrid__CardControls}>
+                                    <div className={styles.cardboxGridCardControls}>
                                         <button
                                             type="button"
                                             onClick={(e) => {
@@ -120,7 +120,7 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                                         </button>
                                         <button
                                             type="button"
-                                            className={styles.cardboxGrid__CardBtnDelete}
+                                            className={styles.cardboxGridCardBtnDelete}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 removeCard(card.id);
@@ -143,7 +143,7 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                                         </button>
                                         <button
                                             type="button"
-                                            className={styles.cardboxGrid__CardBtnMenu}
+                                            className={styles.cardboxGridCardBtnMenu}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 openMenu();
@@ -171,7 +171,7 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta }: CardDisp
                             );
                         })
                     }
-                    <div key="add-card" className={cn(styles.cardboxGrid__CardItem, styles.cardboxGrid__CardItemInput)}>
+                    <div key="add-card" className={cn(styles.cardboxGridCardItem, styles.cardboxGridCardItemInput)}>
                         <p>Add a card</p>
                         <p>Or drag an image here</p>
                     </div>

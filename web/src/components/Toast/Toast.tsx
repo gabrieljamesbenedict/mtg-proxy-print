@@ -30,9 +30,9 @@ const Toast = ({ toasts, dismissToast, pauseToast, resumeToast }: ToastProps) =>
                     onFocus={() => pauseToast(toast.id)}
                     onBlur={() => resumeToast(toast.id)}
                 >
-                    <span className={styles.toast__Message}>{toast.message}</span>
+                    <span className={styles.toastMessage}>{toast.message}</span>
                     <button
-                        className={styles.toast__Dismiss}
+                        className={styles.toastDismiss}
                         type="button"
                         aria-label="Dismiss notification"
                         onClick={() => dismissToast(toast.id)}

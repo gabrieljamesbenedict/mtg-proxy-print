@@ -20,13 +20,13 @@ const DeckImport = ({ onImport, onClear, onSearchCard }: DeckImportProps) => {
 
             <textarea
                 ref={textareaRef}
-                className={styles.deckImport__textarea}
+                className={styles.deckImportTextarea}
                 aria-label="Decklist"
                 placeholder={"4 Lightning Bolt (STA) 42\n2 Counterspell (MH2) 267\n1 Sol Ring (C21) 263"}
                 spellCheck={false}
             />
 
-            <div className={styles.deckImport__actions}>
+            <div className={styles.deckImportActions}>
                 <button
                     className={cn(styles.button, styles.buttonClear)}
                     type="button"

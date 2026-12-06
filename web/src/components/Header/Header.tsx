@@ -6,17 +6,17 @@ const Header = () => {
             <div className={styles.rootContainer}>
                 <header className={styles.header}>
                     <a href="">
-                        <h1 className={styles.header__TitleHeader}>MTG Proxy Print</h1>
+                        <h1 className={styles.headerTitleHeader}>MTG Proxy Print</h1>
                     </a>
-                    <nav className={styles.header__NavigationBar}>
-                        <ol className={styles.navigationBar__List}>
-                            <li className={styles.list__Item}>
+                    <nav className={styles.headerNavigationBar}>
+                        <ol className={styles.navigationBarList}>
+                            <li className={styles.listItem}>
                                 <a href="">How to Use</a>
                             </li>
-                            <li className={styles.list__Item}>
+                            <li className={styles.listItem}>
                                 <a href="">Decks</a>
                             </li>
-                            <li className={styles.list__Item}>
+                            <li className={styles.listItem}>
                                 <a href="">Contact Me</a>
                             </li>
                         </ol>
