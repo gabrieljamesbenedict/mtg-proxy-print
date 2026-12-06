@@ -1,6 +1,6 @@
 import type { MtgCard } from "../../model";
 import type { PrintSettings } from "../../model";
-import { calculateDeckStats, calculatePrintSummary } from "../../utils";
+import { calculateDeckStats, calculatePrintSummary, cn } from "../../utils";
 import ManaValueChart from "../ManaValueChart";
 import styles from "./DeckStatistics.module.css";
 
@@ -43,36 +43,36 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
     const totalColorCount = colorBarData.reduce((sum, item) => sum + item.count, 0);
 
     return (
-        <aside className={styles["deck-statistics"]} aria-label="Deck statistics">
-            <div className={styles["section-heading"]}>
+        <aside className={styles.deckStatistics} aria-label="Deck statistics">
+            <div className={styles.sectionHeading}>
                 <h2>Deck Statistics</h2>
                 <p>Live composition & print layout summary.</p>
             </div>
 
-            <div className={styles["deck-statistics__body"]}>
-                <div className={styles["kpi-grid"]}>
-                <div className={styles["stat-tile"]}>
-                    <span className={styles["stat-value"]}>{totalCards}</span>
-                    <span className={styles["stat-label"]}>Total Cards</span>
+            <div className={styles.deckStatistics__Body}>
+                <div className={styles.kpiGrid}>
+                <div className={styles.statTile}>
+                    <span className={styles.statValue}>{totalCards}</span>
+                    <span className={styles.statLabel}>Total Cards</span>
                 </div>
-                <div className={styles["stat-tile"]}>
-                    <span className={styles["stat-value"]}>{uniqueCards}</span>
-                    <span className={styles["stat-label"]}>Unique</span>
+                <div className={styles.statTile}>
+                    <span className={styles.statValue}>{uniqueCards}</span>
+                    <span className={styles.statLabel}>Unique</span>
                 </div>
-                <div className={styles["stat-tile"]}>
-                    <span className={styles["stat-value"]}>{landCount} / {nonLandCount}</span>
-                    <span className={styles["stat-label"]}>Lands / Spells</span>
+                <div className={styles.statTile}>
+                    <span className={styles.statValue}>{landCount} / {nonLandCount}</span>
+                    <span className={styles.statLabel}>Lands / Spells</span>
                 </div>
-                <div className={styles["stat-tile"]}>
-                    <span className={styles["stat-value"]}>{avgManaValue.toFixed(2)}</span>
-                    <span className={styles["stat-label"]}>Avg. MV</span>
+                <div className={styles.statTile}>
+                    <span className={styles.statValue}>{avgManaValue.toFixed(2)}</span>
+                    <span className={styles.statLabel}>Avg. MV</span>
                 </div>
             </div>
 
-            <div className={styles["section"]}>
-                <div className={styles["section-header-row"]}>
-                    <h3 className={styles["section-title"]}>Mana Curve (Non-Land)</h3>
-                    <span className={styles["section-count"]}>{nonLandCount} spells</span>
+            <div className={styles.section}>
+                <div className={styles.sectionHeaderRow}>
+                    <h3 className={styles.sectionTitle}>Mana Curve (Non-Land)</h3>
+                    <span className={styles.sectionCount}>{nonLandCount} spells</span>
                 </div>
                 <ManaValueChart
                     data={buckets.map((b) => ({ label: b.label, count: b.count }))}
@@ -81,54 +81,54 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
                 />
             </div>
 
-            <div className={styles["section"]}>
-                <div className={styles["types-wrapper"]}>
-                    <div className={styles["segmented-bar"]}>
+            <div className={styles.section}>
+                <div className={styles.typesWrapper}>
+                    <div className={styles.segmentedBar}>
                         {typeItems.map((item) => {
                             const width = totalTypeCount === 0 ? 0 : (item.count / totalTypeCount) * 100;
                             return (
                                 <div
                                     key={item.key}
-                                    className={styles["segment"]}
+                                    className={styles.segment}
                                     style={{ width: `${width}%`, backgroundColor: item.color }}
                                     title={`${item.label}: ${item.count}`}
                                 />
                             );
                         })}
                     </div>
-                    <div className={styles["type-legend"]}>
+                    <div className={styles.typeLegend}>
                         {typeItems.map((item) => (
-                            <div key={item.key} className={styles["legend-item"]}>
-                                <span className={`${styles["legend-dot"]} ${styles["legend-dot--" + item.key]}`} style={{ backgroundColor: item.color }} />
-                                <span className={styles["legend-name"]}>{item.label}</span>
-                                <span className={styles["legend-count"]}>{item.count}</span>
+                            <div key={item.key} className={styles.legendItem}>
+                                <span className={cn(styles.legendDot, styles[`legendDot--${item.key}` as keyof typeof styles])} style={{ backgroundColor: item.color }} />
+                                <span className={styles.legendName}>{item.label}</span>
+                                <span className={styles.legendCount}>{item.count}</span>
                             </div>
                         ))}
                     </div>
                 </div>
             </div>
 
-            <div className={styles["section"]}>
-                <div className={styles["colors-wrapper"]}>
-                    <div className={styles["segmented-bar"]}>
+            <div className={styles.section}>
+                <div className={styles.colorsWrapper}>
+                    <div className={styles.segmentedBar}>
                         {colorBarData.map((item) => {
                             const width = totalColorCount === 0 ? 0 : (item.count / totalColorCount) * 100;
                             return (
                                 <div
                                     key={item.code}
-                                    className={styles["segment"]}
+                                    className={styles.segment}
                                     style={{ width: `${width}%`, backgroundColor: item.color }}
                                     title={`${item.label}: ${item.count}`}
                                 />
                             );
                         })}
                     </div>
-                    <div className={styles["color-legend"]}>
+                    <div className={styles.colorLegend}>
                         {colorBarData.map((item) => (
-                            <div key={item.code} className={styles["legend-item"]}>
-                                <span className={styles["legend-dot"]} style={{ backgroundColor: item.color }} />
-                                <span className={styles["legend-name"]}>{item.label}</span>
-                                <span className={styles["legend-count"]}>{item.count}</span>
+                            <div key={item.code} className={styles.legendItem}>
+                                <span className={styles.legendDot} style={{ backgroundColor: item.color }} />
+                                <span className={styles.legendName}>{item.label}</span>
+                                <span className={styles.legendCount}>{item.count}</span>
                             </div>
                         ))}
                     </div>
@@ -136,15 +136,15 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
             </div>
         </div>
 
-        <div className={styles["print-banner"]}>
-            <span className={styles["print-text"]}>
+        <div className={styles.printBanner}>
+            <span className={styles.printText}>
                 {printSummary.totalPages === 1 ? "1 Page" : `${printSummary.totalPages} Pages`}
                 &nbsp;•&nbsp;
                 {printSummary.cols} x {printSummary.rows}
                 &nbsp;•&nbsp;
                 {printSummary.cardsPerPage} cards/page
             </span>
-            {printSettings.includeBackSheet && <span className={styles["print-text"]}>Incl. Backs</span>}
+            {printSettings.includeBackSheet && <span className={styles.printText}>Incl. Backs</span>}
         </div>
         </aside>
     );

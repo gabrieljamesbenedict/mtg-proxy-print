@@ -1,5 +1,6 @@
 import type { PaperSize, ExportDpi } from "../../model";
 import { defaultPrintSettings, paperSizeDimensions } from "../../model";
+import { cn } from "../../utils";
 import styles from "./PrintSettings.module.css";
 
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
@@ -64,16 +65,16 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
     };
 
     return (
-        <div className={styles["print-settings"]}>
-            <div className={styles["section-heading"]}>
+        <div className={styles.printSettings}>
+            <div className={styles.sectionHeading}>
                 <h2>Print Settings</h2>
                 <p>Configure options for printing or exporting to PDF.</p>
             </div>
 
-            <div className={styles["print-settings__settings-form"]}>
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Paper Type</label>
-                    <div className={styles["settings-field__controls"]}>
+            <div className={styles.printSettings__SettingsForm}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Paper Type</label>
+                    <div className={styles.settingsField__Controls}>
                         <select
                             value={paperSize}
                             onChange={(e) => setSetting("paperSize", e.target.value)}
@@ -89,10 +90,10 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Units</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Units</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={cn(styles.settingRow, styles.settingRow__Segmented)}>
                             <button
                                 type="button"
                                 data-active={unit === "mm"}
@@ -118,11 +119,11 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Card Size</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <div className={styles["integer-picker"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Card Size</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <div className={styles.integerPicker}>
                                 <button
                                     type="button"
                                     onClick={() => setSetting("cardSizePercent", cardSizePercent - 1)}
@@ -137,18 +138,18 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                     +
                                 </button>
                             </div>
-                            <span className={styles["dimensions-hint"]}>
+                            <span className={styles.dimensionsHint}>
                                 {convertDimension(scaledWidth).toFixed(1)} x {convertDimension(scaledHeight).toFixed(1)} {unitLabel}
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Gap / Card Spacing</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <div className={styles["integer-picker"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Gap / Card Spacing</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <div className={styles.integerPicker}>
                                 <button
                                     type="button"
                                     onClick={() => setSetting("gapSpacing", gapSpacing - 1)}
@@ -163,18 +164,18 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                     +
                                 </button>
                             </div>
-                            <span className={styles["dimensions-hint"]}>
+                            <span className={styles.dimensionsHint}>
                                 {gapSpacing} mm
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Bleed Edge</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <label className={styles["toggle-label"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Bleed Edge</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <label className={styles.toggleLabel}>
                                 <input
                                     type="checkbox"
                                     role="switch"
@@ -183,15 +184,15 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                 />
                                 <span />
                             </label>
-                            <span className={styles["setting-label"]}>Enable Bleed</span>
+                            <span className={styles.settingLabel}>Enable Bleed</span>
                         </div>
                         {bleedEnabled && (
-                            <div className={styles["setting-group"]}>
+                            <div className={styles.settingGroup}>
                                 <fieldset>
                                     <legend>Bleed Edge Options</legend>
-                                    <div className={styles["setting-row"]}>
-                                        <span className={styles["setting-label"]}>Bleed Width</span>
-                                    <div className={styles["integer-picker"]}>
+                                    <div className={styles.settingRow}>
+                                        <span className={styles.settingLabel}>Bleed Width</span>
+                                    <div className={styles.integerPicker}>
                                         <button
                                             type="button"
                                             onClick={() => setSetting("bleedWidth", bleedWidth - 1)}
@@ -206,12 +207,12 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                             +
                                         </button>
                                     </div>
-                                    <span className={styles["dimensions-hint"]}>
+                                    <span className={styles.dimensionsHint}>
                                         mm (0–3)
                                     </span>
                                 </div>
-                                <div className={styles["setting-row"]}>
-                                    <span className={styles["setting-label"]}>Bleed Style</span>
+                                <div className={styles.settingRow}>
+                                    <span className={styles.settingLabel}>Bleed Style</span>
                                     <select
                                         value={bleedStyle}
                                         onChange={(e) => setSetting("bleedStyle", e.target.value)}
@@ -227,11 +228,11 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Cut Guides & Crop Marks</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <label className={styles["toggle-label"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Cut Guides & Crop Marks</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <label className={styles.toggleLabel}>
                                 <input
                                     type="checkbox"
                                     role="switch"
@@ -240,14 +241,14 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                 />
                                 <span />
                             </label>
-                            <span className={styles["setting-label"]}>Enable Cut Guides</span>
+                            <span className={styles.settingLabel}>Enable Cut Guides</span>
                         </div>
                         {cutGuidesEnabled && (
-                            <div className={styles["setting-group"]}>
+                            <div className={styles.settingGroup}>
                                 <fieldset>
                                     <legend>Cut Guide Options</legend>
-                                    <div className={styles["setting-row"]}>
-                                        <span className={styles["setting-label"]}>Guide Style</span>
+                                    <div className={styles.settingRow}>
+                                        <span className={styles.settingLabel}>Guide Style</span>
                                     <select
                                         value={guideStyle}
                                         onChange={(e) => setSetting("guideStyle", e.target.value)}
@@ -256,9 +257,9 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                         <option value="Grid">Full Grid Lines</option>
                                     </select>
                                 </div>
-                                <div className={styles["setting-row"]}>
-                                    <span className={styles["setting-label"]}>Guide Width</span>
-                                    <div className={styles["integer-picker"]}>
+                                <div className={styles.settingRow}>
+                                    <span className={styles.settingLabel}>Guide Width</span>
+                                    <div className={styles.integerPicker}>
                                         <button
                                             type="button"
                                             onClick={() => setSetting("guideWidth", guideWidth - 1)}
@@ -273,10 +274,10 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                             +
                                         </button>
                                     </div>
-                                    <span className={styles["dimensions-hint"]}>px</span>
+                                    <span className={styles.dimensionsHint}>px</span>
                                 </div>
-                                <div className={styles["setting-row"]}>
-                                    <span className={styles["setting-label"]}>Guide Color</span>
+                                <div className={styles.settingRow}>
+                                    <span className={styles.settingLabel}>Guide Color</span>
                                     <input
                                         type="color"
                                         value={guideColor}
@@ -289,10 +290,10 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Orientation</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Orientation</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={cn(styles.settingRow, styles.settingRow__Segmented)}>
                             <button
                                 type="button"
                                 data-active={pageOrientation === "Portrait"}
@@ -311,11 +312,11 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Black Corners</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <label className={styles["toggle-label"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Black Corners</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <label className={styles.toggleLabel}>
                                 <input
                                     type="checkbox"
                                     role="switch"
@@ -324,14 +325,14 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                 />
                                 <span />
                             </label>
-                            <span className={styles["setting-label"]}>Enable Black Corners</span>
+                            <span className={styles.settingLabel}>Enable Black Corners</span>
                         </div>
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Export Resolution</label>
-                    <div className={styles["settings-field__controls"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Export Resolution</label>
+                    <div className={styles.settingsField__Controls}>
                         <select
                             value={exportDpi}
                             onChange={(e) => setSetting("exportDpi", e.target.value as unknown as ExportDpi)}
@@ -344,11 +345,11 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     </div>
                 </div>
 
-                <div className={styles["print-settings__settings-field"]}>
-                    <label className={styles["settings-field__label"]}>Include Back Sheet</label>
-                    <div className={styles["settings-field__controls"]}>
-                        <div className={styles["setting-row"]}>
-                            <label className={styles["toggle-label"]}>
+                <div className={styles.printSettings__SettingsField}>
+                    <label className={styles.settingsField__Label}>Include Back Sheet</label>
+                    <div className={styles.settingsField__Controls}>
+                        <div className={styles.settingRow}>
+                            <label className={styles.toggleLabel}>
                                 <input
                                     type="checkbox"
                                     role="switch"
@@ -357,11 +358,11 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                 />
                                 <span />
                             </label>
-                            <span className={styles["setting-label"]}>Print card backs on separate sheets</span>
+                            <span className={styles.settingLabel}>Print card backs on separate sheets</span>
                         </div>
                         {includeBackSheet ? (
-                            <div className={styles["setting-group"]}>
-                                <div className={`${styles["setting-row"]} ${styles["setting-row--segmented"]}`}>
+                            <div className={styles.settingGroup}>
+                                <div className={cn(styles.settingRow, styles.settingRow__Segmented)}>
                                     <button
                                         type="button"
                                         data-active={backSheetOrder === "Interleaved"}
@@ -378,8 +379,8 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                     </button>
                                 </div>
                                 {backSheetOrder === "Grouped" && (
-                                    <div className={styles["setting-row"]}>
-                                        <label className={styles["toggle-label"]}>
+                                    <div className={styles.settingRow}>
+                                        <label className={styles.toggleLabel}>
                                             <input
                                                 type="checkbox"
                                                 role="switch"
@@ -388,13 +389,13 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                             />
                                             <span />
                                         </label>
-                                        <span className={styles["setting-label"]}>Reverse Back Page Order</span>
+                                        <span className={styles.settingLabel}>Reverse Back Page Order</span>
                                     </div>
                                 )}
                             </div>
                         ) : (
-                            <div className={styles["setting-row"]}>
-                                <label className={styles["toggle-label"]}>
+                            <div className={styles.settingRow}>
+                                <label className={styles.toggleLabel}>
                                     <input
                                         type="checkbox"
                                         role="switch"
@@ -405,17 +406,17 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                                     />
                                     <span />
                                 </label>
-                                <span className={styles["setting-label"]}>Include Front Face Only for DFCs</span>
+                                <span className={styles.settingLabel}>Include Front Face Only for DFCs</span>
                             </div>
                         )}
                     </div>
                 </div>
             </div>
 
-            <div className={styles["print-settings__actions"]}>
+            <div className={styles.printSettings__Actions}>
                 {onPreview && (
                     <button
-                        className={styles["button"]}
+                        className={styles.button}
                         type="button"
                         onClick={onPreview}
                     >
@@ -424,7 +425,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                 )}
                 {onExport && (
                     <button
-                        className={`${styles["button"]} ${styles["button--primary"]}`}
+                        className={cn(styles.button, styles.button__Primary)}
                         type="button"
                         onClick={onExport}
                     >

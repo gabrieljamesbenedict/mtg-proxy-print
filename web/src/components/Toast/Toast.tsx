@@ -1,4 +1,5 @@
 import type { ToastItem, ToastType } from "../../model";
+import { cn } from "../../utils";
 import styles from "./Toast.module.css";
 
 interface ToastProps {
@@ -9,19 +10,19 @@ interface ToastProps {
 }
 
 const TYPE_CLASS: Record<ToastType, string> = {
-    info: styles["toast--info"],
-    success: styles["toast--success"],
-    warning: styles["toast--warning"],
-    error: styles["toast--error"],
+    info: styles.toast__Info,
+    success: styles.toast__Success,
+    warning: styles.toast__Warning,
+    error: styles.toast__Error,
 };
 
 const Toast = ({ toasts, dismissToast, pauseToast, resumeToast }: ToastProps) => {
     return (
-        <div className={styles["toast-container"]} role="region" aria-label="Notifications">
+        <div className={styles.toastContainer} role="region" aria-label="Notifications">
             {toasts.map((toast) => (
                 <div
                     key={toast.id}
-                    className={`${styles["toast"]} ${TYPE_CLASS[toast.type]}`}
+                    className={cn(styles.toast, TYPE_CLASS[toast.type])}
                     role={toast.type === "error" ? "alert" : "status"}
                     aria-atomic="true"
                     onMouseEnter={() => pauseToast(toast.id)}
@@ -29,9 +30,9 @@ const Toast = ({ toasts, dismissToast, pauseToast, resumeToast }: ToastProps) =>
                     onFocus={() => pauseToast(toast.id)}
                     onBlur={() => resumeToast(toast.id)}
                 >
-                    <span className={styles["toast__message"]}>{toast.message}</span>
+                    <span className={styles.toast__Message}>{toast.message}</span>
                     <button
-                        className={styles["toast__dismiss"]}
+                        className={styles.toast__Dismiss}
                         type="button"
                         aria-label="Dismiss notification"
                         onClick={() => dismissToast(toast.id)}

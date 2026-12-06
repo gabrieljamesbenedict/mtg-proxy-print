@@ -1,6 +1,7 @@
 import { Header, ControlBar, CardDisplay, Toast, useToast } from "./components";
 
-import styles from "./App.module.css"
+import styles from "./App.module.css";
+
 import type { PrintSettings } from "./model";
 import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks";
 import SearchCardModal from "./components/Modal/SearchCardModal";
@@ -38,9 +39,9 @@ const App = () => {
 
     return (
         <>
-            <div className={styles["root-container"]}>
+            <div className={styles.rootContainer}>
                 <Header/>
-                <div className={styles["body-container"]}>
+                <div className={styles.bodyContainer}>
                     <ControlBar
                         cardList={cardList}
                         printSettings={printSettings}

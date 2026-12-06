@@ -1,6 +1,7 @@
 import type { MtgCard } from "../../model";
 import { defaultPrintSettings } from "../../model";
 import styles from "./ControlBar.module.css";
+
 import DeckImport from "../DeckImport";
 import PrintSettingsComponent from "../PrintSettings";
 import DeckStatistics from "../DeckStatistics";
@@ -33,7 +34,7 @@ const ControlBar = ({
     onSearchCard,
 }: ControlBarProps) => {
     return (
-        <section className={styles["root-container"]} aria-label="Deck controls and statistics">
+        <section className={styles.rootContainer} aria-label="Deck controls and statistics">
             <DeckImport onImport={onImport} onClear={onClear} onSearchCard={onSearchCard} />
             <DeckStatistics
                 cardList={cardList}

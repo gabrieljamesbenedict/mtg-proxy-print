@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { cn } from "../../utils";
 import styles from "./DeckImport.module.css";
 
 interface DeckImportProps {
@@ -11,23 +12,23 @@ const DeckImport = ({ onImport, onClear, onSearchCard }: DeckImportProps) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     return (
-        <div className={styles["deck-import"]}>
-            <div className={styles["section-heading"]}>
+        <div className={styles.deckImport}>
+            <div className={styles.sectionHeading}>
                 <h2>Import Deck</h2>
                 <p>Paste your decklist below, one card per line.</p>
             </div>
 
             <textarea
                 ref={textareaRef}
-                className={styles["deck-import__textarea"]}
+                className={styles.deckImport__Textarea}
                 aria-label="Decklist"
                 placeholder={"4 Lightning Bolt (STA) 42\n2 Counterspell (MH2) 267\n1 Sol Ring (C21) 263"}
                 spellCheck={false}
             />
 
-            <div className={styles["deck-import__actions"]}>
+            <div className={styles.deckImport__Actions}>
                 <button
-                    className={`${styles["button"]} ${styles["button--clear"]}`}
+                    className={cn(styles.button, styles.button__Clear)}
                     type="button"
                     onClick={() => {
                         onClear?.();
@@ -37,7 +38,7 @@ const DeckImport = ({ onImport, onClear, onSearchCard }: DeckImportProps) => {
                     Clear
                 </button>
                 <button
-                    className={styles["button"]}
+                    className={styles.button}
                     type="button"
                     onClick={() => {
                         const text = textareaRef.current?.value ?? "";
@@ -47,7 +48,7 @@ const DeckImport = ({ onImport, onClear, onSearchCard }: DeckImportProps) => {
                     Import Deck
                 </button>
                 <button
-                    className={styles["button"]}
+                    className={styles.button}
                     type="button"
                     onClick={onSearchCard}
                 >

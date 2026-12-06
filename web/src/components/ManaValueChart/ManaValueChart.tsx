@@ -27,8 +27,8 @@ const ManaValueChart = ({ data, height = 175, barColor }: ManaValueChartProps) =
 
     if (isEmpty) {
         return (
-            <div className={styles["chart-container"]} style={{ width: "100%", height, minHeight: 0 }}>
-                <div className={styles["empty"]}>Import non-land cards to view mana curve</div>
+            <div className={styles.chartContainer} style={{ width: "100%", height, minHeight: 0 }}>
+                <div className={styles.empty}>Import non-land cards to view mana curve</div>
             </div>
         );
     }
@@ -39,7 +39,7 @@ const ManaValueChart = ({ data, height = 175, barColor }: ManaValueChartProps) =
     const labeledData = data.map((d, i) => ({ ...d, label: String(i) }));
 
     return (
-        <div className={styles["chart-container"]} style={{ width: "100%", height, minHeight: 0 }}>
+        <div className={styles.chartContainer} style={{ width: "100%", height, minHeight: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={labeledData}>
                     <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />

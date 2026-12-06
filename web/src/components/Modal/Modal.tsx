@@ -38,9 +38,9 @@ const Modal = ({
     if (!isOpen) return null;
 
     return (
-        <div className={styles["modal-overlay"]} onClick={closeOnBackdropClick ? onClose : undefined}>
+        <div className={styles.modalOverlay} onClick={closeOnBackdropClick ? onClose : undefined}>
             <div
-                className={styles["modal-container"]}
+                className={styles.modalContainer}
                 role="dialog"
                 aria-modal="true"
                 onClick={(e) => e.stopPropagation()}
