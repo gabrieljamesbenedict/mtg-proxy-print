@@ -1,4 +1,4 @@
-import type { ScryfallCard } from "./ScryfallCard";
+import type { ScryfallCard, ScryfallImageUris } from "./ScryfallCard";
 
 export interface CardImageSet {
     thumb?: string;
@@ -31,6 +31,7 @@ export interface CardInfo {
     artist?: string;
     rarity?: string;
     setName?: string;
+    edhrecRank?: number;
 }
 
 export interface MtgCard {
@@ -60,32 +61,37 @@ const buildCardInfo = (scryfallCard: ScryfallCard): CardInfo => {
         artist: scryfallCard.artist ?? face?.artist,
         rarity: scryfallCard.rarity,
         setName: scryfallCard.set_name,
+        edhrecRank: scryfallCard.edhrec_rank,
     };
 };
 
-export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): MtgCard => {
-    const hasAnyImage = (img?: CardImageSet): boolean =>
-        Boolean(img?.thumb || img?.grid || img?.display || img?.png);
+const normalizeImageSet = (img?: ScryfallImageUris): CardImageSet | undefined => {
+    if (!img) return undefined;
 
+    const thumb = img.small ?? img.thumb;
+    const grid = img.normal ?? img.grid;
+    const display = img.large ?? img.display;
+    const png = img.png;
+
+    if (!thumb && !grid && !display && !png) {
+        return undefined;
+    }
+
+    return { thumb, grid, display, png };
+};
+
+export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): MtgCard => {
     const images: CardImageSet[] = [];
 
-    if (hasAnyImage(scryfallCard.image_uris)) {
-        images.push({
-            thumb: scryfallCard.image_uris?.thumb,
-            grid: scryfallCard.image_uris?.grid,
-            display: scryfallCard.image_uris?.display,
-            png: scryfallCard.image_uris?.png,
-        });
+    const mainImage = normalizeImageSet(scryfallCard.image_uris);
+    if (mainImage) {
+        images.push(mainImage);
     }
 
     for (const face of scryfallCard.card_faces ?? []) {
-        if (hasAnyImage(face.image_uris)) {
-            images.push({
-                thumb: face.image_uris?.thumb,
-                grid: face.image_uris?.grid,
-                display: face.image_uris?.display,
-                png: face.image_uris?.png,
-            });
+        const faceImage = normalizeImageSet(face.image_uris);
+        if (faceImage) {
+            images.push(faceImage);
         }
     }
 
@@ -105,7 +111,7 @@ export const mapToLocalModel = (scryfallCard: ScryfallCard, amount: number): Mtg
             power: face.power,
             toughness: face.toughness,
             loyalty: face.loyalty,
-            image_uris: face.image_uris,
+            image_uris: normalizeImageSet(face.image_uris),
         })),
     };
 };

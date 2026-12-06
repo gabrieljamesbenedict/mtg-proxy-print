@@ -110,3 +110,140 @@ export const getCardCollection = async (identifierList: CardIdentifier[]): Promi
 
     return { cards: totalResponse, notFound };
 };
+
+export type CardSearchSort = "name" | "cmc" | "type" | "rarity" | "released" | "edhrec";
+export type CardSearchDirection = "asc" | "desc";
+export type ManaValueOperator = "lte" | "gte" | "eq";
+
+export interface ManaValueFilter {
+    operator: ManaValueOperator;
+    value: number | null;
+}
+
+export interface CardSearchParams {
+    query: string;
+    colors: string[];
+    type: string;
+    manaValue: ManaValueFilter;
+    sortBy: CardSearchSort;
+    sortDir: CardSearchDirection;
+    page?: number;
+    signal?: AbortSignal;
+}
+
+export interface CardSearchResult {
+    cards: MtgCard[];
+    totalCards: number;
+    hasMore: boolean;
+}
+
+export const buildScryfallQuery = (
+    params: Pick<CardSearchParams, "query" | "colors" | "type" | "manaValue">
+): string => {
+    const parts: string[] = [];
+    const trimmedQuery = params.query.trim();
+    if (trimmedQuery) {
+        parts.push(trimmedQuery);
+    }
+
+    if (params.type) {
+        parts.push(`t:${params.type.toLowerCase()}`);
+    }
+
+    if (params.colors.length > 0) {
+        if (params.colors.includes("C")) {
+            parts.push("c:c");
+        } else {
+            parts.push(`c>=${params.colors.map((c) => c.toLowerCase()).join("")}`);
+        }
+    }
+
+    if (params.manaValue.value !== null) {
+        const opMap: Record<ManaValueOperator, string> = {
+            lte: "<=",
+            gte: ">=",
+            eq: "=",
+        };
+        parts.push(`mv${opMap[params.manaValue.operator]}${params.manaValue.value}`);
+    }
+
+    return parts.join(" ");
+};
+
+export const sortSearchCards = (
+    cards: MtgCard[],
+    sortBy: CardSearchSort,
+    sortDir: CardSearchDirection
+): MtgCard[] => {
+    const dir = sortDir === "asc" ? 1 : -1;
+    const copy = [...cards];
+
+    if (sortBy === "type") {
+        return copy.sort((a, b) => {
+            const typeCmp = (a.info?.typeLine ?? "").localeCompare(b.info?.typeLine ?? "");
+            if (typeCmp !== 0) return typeCmp * dir;
+            return a.name.localeCompare(b.name) * dir;
+        });
+    }
+
+    if (sortBy === "name") {
+        return copy.sort((a, b) => a.name.localeCompare(b.name) * dir);
+    }
+
+    if (sortBy === "cmc") {
+        return copy.sort((a, b) => ((a.info?.manaValue ?? 0) - (b.info?.manaValue ?? 0)) * dir);
+    }
+
+    if (sortBy === "edhrec") {
+        return copy.sort((a, b) => {
+            const rankA = a.info?.edhrecRank;
+            const rankB = b.info?.edhrecRank;
+            if (rankA === undefined && rankB === undefined) return 0;
+            if (rankA === undefined) return 1;
+            if (rankB === undefined) return -1;
+            return (rankA - rankB) * dir;
+        });
+    }
+
+    return copy;
+};
+
+export const searchCards = async (params: CardSearchParams): Promise<CardSearchResult> => {
+    const q = buildScryfallQuery(params);
+    if (!q) {
+        return { cards: [], totalCards: 0, hasMore: false };
+    }
+
+    const order = params.sortBy === "type" ? "name" : params.sortBy;
+    const dir = params.sortBy === "type" ? "asc" : params.sortDir;
+
+    try {
+        const response = await SCRYFALL_API.get("cards/search", {
+            params: {
+                q,
+                order,
+                dir,
+                page: params.page ?? 1,
+            },
+            signal: params.signal,
+        });
+
+        const scryfallCards = (response.data.data as ScryfallCard[]) ?? [];
+        let cards = scryfallCards.map((card) => mapToLocalModel(card, 1));
+
+        if (params.sortBy === "type") {
+            cards = sortSearchCards(cards, "type", params.sortDir);
+        }
+
+        return {
+            cards,
+            totalCards: response.data.total_cards ?? cards.length,
+            hasMore: Boolean(response.data.has_more),
+        };
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+            return { cards: [], totalCards: 0, hasMore: false };
+        }
+        throw error;
+    }
+};

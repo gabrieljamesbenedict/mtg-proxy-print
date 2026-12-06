@@ -5,6 +5,18 @@ export interface CardIdentifier {
     amount: number;
 }
 
+export interface ScryfallImageUris {
+    small?: string;
+    normal?: string;
+    large?: string;
+    png?: string;
+    art_crop?: string;
+    border_crop?: string;
+    thumb?: string;
+    grid?: string;
+    display?: string;
+}
+
 export interface ScryfallCard {
     id: string;
     name: string;
@@ -14,6 +26,7 @@ export interface ScryfallCard {
     color_identity: string[];
     colors: string[];
     artist?: string;
+    edhrec_rank?: number;
 
     set_name: string;
     set: string;
@@ -28,12 +41,7 @@ export interface ScryfallCard {
     loyalty?: string;
 
 
-    image_uris?: {
-        thumb: string;
-        grid: string;
-        display: string;
-        png: string;
-    };
+    image_uris?: ScryfallImageUris;
 
     card_faces?: {
         name: string;
@@ -45,11 +53,6 @@ export interface ScryfallCard {
         toughness?: string;
         loyalty?: string;
         artist?: string;
-        image_uris?: {
-            thumb: string;
-            grid: string;
-            display: string;
-            png: string;
-        };
+        image_uris?: ScryfallImageUris;
     }[];
 }
