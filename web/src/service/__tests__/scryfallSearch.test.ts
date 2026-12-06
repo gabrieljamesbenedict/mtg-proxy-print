@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapToLocalModel, type MtgCard, type ScryfallCard } from "../../model";
-import { buildScryfallQuery, sortSearchCards } from "../scryfall";
+import { buildPrintingsQuery, buildScryfallQuery, sortSearchCards } from "../scryfall";
 
 describe("buildScryfallQuery", () => {
     it("returns empty string when all criteria are empty", () => {
@@ -145,6 +145,8 @@ describe("mapToLocalModel image_uris mapping", () => {
             set: "lea",
             collector_number: "161",
             edhrec_rank: 42,
+            released_at: "1993-08-05",
+            flavor_text: "The sparkmages shrieked...",
             image_uris: {
                 small: "https://example.com/small.jpg",
                 normal: "https://example.com/normal.jpg",
@@ -155,6 +157,8 @@ describe("mapToLocalModel image_uris mapping", () => {
 
         const mapped = mapToLocalModel(scryfallCard, 1);
         expect(mapped.info?.edhrecRank).toBe(42);
+        expect(mapped.info?.releasedAt).toBe("1993-08-05");
+        expect(mapped.info?.flavorText).toBe("The sparkmages shrieked...");
         expect(mapped.images).toEqual([
             {
                 thumb: "https://example.com/small.jpg",
@@ -163,5 +167,24 @@ describe("mapToLocalModel image_uris mapping", () => {
                 png: "https://example.com/card.png",
             },
         ]);
+    });
+});
+
+describe("buildPrintingsQuery", () => {
+    it("returns empty string when cardName is empty", () => {
+        expect(buildPrintingsQuery({ cardName: "  " })).toBe("");
+    });
+
+    it("builds exact card name query with printing filters", () => {
+        expect(
+            buildPrintingsQuery({
+                cardName: "Lightning Bolt",
+                setQuery: "STA",
+                rarity: "rare",
+                borderColor: "borderless",
+                frame: "2015",
+                fullArtOnly: true,
+            })
+        ).toBe('!"Lightning Bolt" s:sta r:rare border:borderless frame:2015 is:fullart');
     });
 });
