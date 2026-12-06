@@ -91,6 +91,36 @@ export const useCardList = () => {
         setCardList([]);
     }, []);
 
-    return { cardList, addCard, addCardList, removeCard, updateCardAmount, updateCardAmountByDelta, clearCardList };
+    const replaceCardPrinting = useCallback((oldCardId: string, newCard: MtgCard): void => {
+        setCardList((prev) => {
+            const oldCard = prev.find((c) => c.id === oldCardId);
+            if (!oldCard || oldCardId === newCard.id) return prev;
+
+            const amount = oldCard.amount ?? 1;
+            const hasNewCard = prev.some((c) => c.id === newCard.id);
+
+            const next = hasNewCard
+                ? prev
+                      .filter((c) => c.id !== oldCardId)
+                      .map((c) =>
+                          c.id === newCard.id ? { ...c, amount: (c.amount ?? 1) + amount } : c
+                      )
+                : prev.map((c) => (c.id === oldCardId ? { ...newCard, amount } : c));
+
+            saveCardList(next);
+            return next;
+        });
+    }, []);
+
+    return {
+        cardList,
+        addCard,
+        addCardList,
+        removeCard,
+        updateCardAmount,
+        updateCardAmountByDelta,
+        clearCardList,
+        replaceCardPrinting,
+    };
 };
 
