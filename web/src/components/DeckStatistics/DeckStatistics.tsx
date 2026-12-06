@@ -49,7 +49,7 @@ const DeckStatistics = ({ cardList, printSettings }: DeckStatisticsProps) => {
                 <p>Live composition & print layout summary.</p>
             </div>
 
-            <div className={styles.deckStatistics__Body}>
+            <div className={styles.deckStatistics__body}>
                 <div className={styles.kpiGrid}>
                 <div className={styles.statTile}>
                     <span className={styles.statValue}>{totalCards}</span>

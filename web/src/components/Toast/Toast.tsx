@@ -10,10 +10,10 @@ interface ToastProps {
 }
 
 const TYPE_CLASS: Record<ToastType, string> = {
-    info: styles.toast__Info,
-    success: styles.toast__Success,
-    warning: styles.toast__Warning,
-    error: styles.toast__Error,
+    info: styles.toastInfo,
+    success: styles.toastSuccess,
+    warning: styles.toastWarning,
+    error: styles.toastError,
 };
 
 const Toast = ({ toasts, dismissToast, pauseToast, resumeToast }: ToastProps) => {
