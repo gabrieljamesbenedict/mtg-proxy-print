@@ -2,19 +2,28 @@ import { useMemo, useState } from "react";
 import type { MtgCard } from "../../model";
 import { useModal } from "../../hooks";
 import { cn } from "../../utils";
-import CardMenuModal from "../Modal/CardMenuModal";
+import { CardInfoModal, ChangePrintingModal } from "../Modal";
 import styles from "./CardDisplay.module.css"
 
 interface CardDisplayProps {
     cardList: MtgCard[];
     removeCard: (id: string) => void;
     updateCardAmountByDelta: (id: string, delta: number) => void;
+    onChangePrinting?: (oldCardId: string, newPrinting: MtgCard) => void;
     onSearchCard?: () => void;
 }
 
-const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCard }: CardDisplayProps) => {
-    const [openMenuCardId, setOpenMenuCardId] = useState<string | null>(null);
-    const { isOpen, open: openMenu, close: closeMenu } = useModal();
+const CardDisplay = ({
+    cardList,
+    removeCard,
+    updateCardAmountByDelta,
+    onChangePrinting,
+    onSearchCard,
+}: CardDisplayProps) => {
+    const [infoCardId, setInfoCardId] = useState<string | null>(null);
+    const [printingCardId, setPrintingCardId] = useState<string | null>(null);
+    const { isOpen: isInfoOpen, open: openInfo, close: closeInfo } = useModal();
+    const { isOpen: isPrintingOpen, open: openPrinting, close: closePrinting } = useModal();
 
     const uniqueCards = useMemo(() => {
         const byKey = new Map<string, MtgCard>();
@@ -28,25 +37,18 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCa
         return [...byKey.values()];
     }, [cardList]);
 
-    const handleMenuAction = (cardId: string, action: "increment" | "decrement" | "removeAll") => {
-        switch (action) {
-            case "increment":
-                updateCardAmountByDelta(cardId, 1);
-                break;
-            case "decrement":
-                updateCardAmountByDelta(cardId, -1);
-                break;
-            case "removeAll":
-                removeCard(cardId);
-                break;
-        }
-        closeMenu();
-        setOpenMenuCardId(null);
+    const findCardByKey = (targetKey: string | null): MtgCard | null => {
+        if (!targetKey) return null;
+        return (
+            uniqueCards.find((card) => {
+                const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
+                return key === targetKey;
+            }) ?? null
+        );
     };
 
-    const handleBadgeClick = (card: MtgCard) => {
-        setOpenMenuCardId(card.id === openMenuCardId ? null : card.id);
-    };
+    const selectedInfoCard = findCardByKey(infoCardId);
+    const selectedPrintingCard = findCardByKey(printingCardId);
 
     return (
         <>
@@ -58,19 +60,19 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCa
                             const cardAlt = `${card.name} ${card.set} ${card.collector_number}`;
                             const cardTitle = `${card.name} (${card.set.toUpperCase()}) ${card.collector_number}`;
                             const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
-                            const isMenuOpen = openMenuCardId === key;
                             return (
-                                <div key={key} className={styles.cardboxGridCardItem}>
+                                <div
+                                    key={key}
+                                    className={styles.cardboxGridCardItem}
+                                    onClick={() => {
+                                        setInfoCardId(key);
+                                        openInfo();
+                                    }}
+                                >
                                     <img src={gridImageURI} alt={cardAlt} title={cardTitle} />
 
                                     {card.amount > 1 && (
-                                        <span
-                                            className={styles.cardboxGridCardBadge}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleBadgeClick(card);
-                                            }}
-                                        >
+                                        <span className={styles.cardboxGridCardBadge}>
                                             {card.amount}x
                                         </span>
                                     )}
@@ -147,24 +149,27 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCa
                                             className={styles.cardboxGridCardBtnMenu}
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                openMenu();
-                                                setOpenMenuCardId(key);
+                                                setPrintingCardId(key);
+                                                openPrinting();
                                             }}
-                                            aria-label={isMenuOpen ? "Close options" : "Open options"}
+                                            aria-label={`Change printing for ${card.name}`}
+                                            title="Change printing"
                                         >
                                             <svg
                                                 width="16"
                                                 height="16"
                                                 viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
+                                                fill="currentColor"
                                             >
-                                                <circle cx="5" cy="12" r="1" />
-                                                <circle cx="12" cy="12" r="1" />
-                                                <circle cx="19" cy="12" r="1" />
+                                                <circle cx="5" cy="5" r="2" />
+                                                <circle cx="12" cy="5" r="2" />
+                                                <circle cx="19" cy="5" r="2" />
+                                                <circle cx="5" cy="12" r="2" />
+                                                <circle cx="12" cy="12" r="2" />
+                                                <circle cx="19" cy="12" r="2" />
+                                                <circle cx="5" cy="19" r="2" />
+                                                <circle cx="12" cy="19" r="2" />
+                                                <circle cx="19" cy="19" r="2" />
                                             </svg>
                                         </button>
                                     </div>
@@ -191,22 +196,35 @@ const CardDisplay = ({ cardList, removeCard, updateCardAmountByDelta, onSearchCa
                 </div>
             </div>
 
-            {openMenuCardId !== null && (
-                <CardMenuModal
-                    isOpen={isOpen}
-                    onClose={() => {
-                        closeMenu();
-                        setOpenMenuCardId(null);
-                    }}
-                    cardName={uniqueCards.find((card) => {
-                        const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
-                        return key === openMenuCardId;
-                    })?.name ?? ""}
-                    onIncrement={() => handleMenuAction(openMenuCardId, "increment")}
-                    onDecrement={() => handleMenuAction(openMenuCardId, "decrement")}
-                    onRemoveAll={() => handleMenuAction(openMenuCardId, "removeAll")}
-                />
-            )}
+            <CardInfoModal
+                isOpen={isInfoOpen}
+                onClose={() => {
+                    closeInfo();
+                    setInfoCardId(null);
+                }}
+                card={selectedInfoCard}
+                onUpdateAmountByDelta={updateCardAmountByDelta}
+                onRemoveCard={removeCard}
+                onOpenChangePrinting={(card) => {
+                    const key = card.id || `${card.name}|${card.set}|${card.collector_number}`;
+                    closeInfo();
+                    setInfoCardId(null);
+                    setPrintingCardId(key);
+                    openPrinting();
+                }}
+            />
+
+            <ChangePrintingModal
+                isOpen={isPrintingOpen}
+                onClose={() => {
+                    closePrinting();
+                    setPrintingCardId(null);
+                }}
+                card={selectedPrintingCard}
+                onSelectPrinting={(oldCardId, newPrinting) => {
+                    onChangePrinting?.(oldCardId, newPrinting);
+                }}
+            />
         </>
     );
 };

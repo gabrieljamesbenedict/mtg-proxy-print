@@ -7,7 +7,15 @@ import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks"
 import { SearchCardModal } from "./components/Modal";
 
 const App = () => {
-    const { cardList, addCard, addCardList, clearCardList, removeCard, updateCardAmountByDelta } = useCardList();
+    const {
+        cardList,
+        addCard,
+        addCardList,
+        clearCardList,
+        removeCard,
+        updateCardAmountByDelta,
+        replaceCardPrinting,
+    } = useCardList();
     const { settings: printSettings, updateSettings } = usePrintSettings();
     const { toasts, showToast, dismissToast, pauseToast, resumeToast } = useToast();
     const { importDecklist } = useDeckImport({ addCardList, showToast, dismissToast });
@@ -28,6 +36,14 @@ const App = () => {
         const qty = card.amount ?? 1;
         const prefix = qty > 1 ? `${qty}x ` : "";
         showToast(`Added ${prefix}"${card.name}" to deck`, { type: "success" });
+    };
+
+    const handleChangePrinting = (oldCardId: string, newPrinting: MtgCard) => {
+        replaceCardPrinting(oldCardId, newPrinting);
+        showToast(
+            `Changed printing to ${newPrinting.set.toUpperCase()} #${newPrinting.collector_number}`,
+            { type: "success" }
+        );
     };
 
     const onClear = () => {
@@ -60,6 +76,7 @@ const App = () => {
                         cardList={cardList}
                         removeCard={removeCard}
                         updateCardAmountByDelta={updateCardAmountByDelta}
+                        onChangePrinting={handleChangePrinting}
                         onSearchCard={openSearch}
                     />
                 </div>
