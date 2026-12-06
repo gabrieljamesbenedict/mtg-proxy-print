@@ -1,0 +1,317 @@
+import { PDFDocument, rgb, type PDFImage, type PDFPage } from "pdf-lib";
+import { paperSizeDimensions, type MtgCard, type PrintSettings } from "../model";
+
+export interface GridLayout {
+    sheetWidthMm: number;
+    sheetHeightMm: number;
+    cardWidthMm: number;
+    cardHeightMm: number;
+    bleedMm: number;
+    slotWidthMm: number;
+    slotHeightMm: number;
+    cols: number;
+    rows: number;
+    cardsPerPage: number;
+    originXMm: number;
+    originYMm: number;
+}
+
+interface PrintableSlot {
+    card: MtgCard;
+    faceIndex: number;
+}
+
+export const mmToPt = (mm: number): number => (mm * 72) / 25.4;
+
+export const hexToRgb = (hex: string): { r: number; g: number; b: number } => {
+    const cleaned = hex.trim().replace(/^#/, "");
+    if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+        return { r: 0, g: 0, b: 0 };
+    }
+    return {
+        r: parseInt(cleaned.slice(0, 2), 16) / 255,
+        g: parseInt(cleaned.slice(2, 4), 16) / 255,
+        b: parseInt(cleaned.slice(4, 6), 16) / 255,
+    };
+};
+
+export const calculateGridLayout = (settings: PrintSettings): GridLayout => {
+    const dim = paperSizeDimensions[settings.paperSize];
+    let sheetWidthMm = dim.widthMm;
+    let sheetHeightMm = dim.heightMm;
+
+    if (settings.pageOrientation === "Landscape") {
+        [sheetWidthMm, sheetHeightMm] = [sheetHeightMm, sheetWidthMm];
+    }
+
+    const cardWidthMm = (63 * settings.cardSizePercent) / 100;
+    const cardHeightMm = (88 * settings.cardSizePercent) / 100;
+    const bleedMm = settings.bleedEnabled ? settings.bleedWidth : 0;
+    const slotWidthMm = cardWidthMm + 2 * bleedMm;
+    const slotHeightMm = cardHeightMm + 2 * bleedMm;
+
+    const cols = Math.max(
+        1,
+        Math.floor((sheetWidthMm + settings.gapSpacing) / (slotWidthMm + settings.gapSpacing))
+    );
+    const rows = Math.max(
+        1,
+        Math.floor((sheetHeightMm + settings.gapSpacing) / (slotHeightMm + settings.gapSpacing))
+    );
+
+    const gridWidthMm = cols * slotWidthMm + (cols - 1) * settings.gapSpacing;
+    const gridHeightMm = rows * slotHeightMm + (rows - 1) * settings.gapSpacing;
+
+    return {
+        sheetWidthMm,
+        sheetHeightMm,
+        cardWidthMm,
+        cardHeightMm,
+        bleedMm,
+        slotWidthMm,
+        slotHeightMm,
+        cols,
+        rows,
+        cardsPerPage: cols * rows,
+        originXMm: Math.max(0, (sheetWidthMm - gridWidthMm) / 2),
+        originYMm: Math.max(0, (sheetHeightMm - gridHeightMm) / 2),
+    };
+};
+
+const getCardImageUrl = (card: MtgCard, faceIndex: number): string | undefined => {
+    const imageSet = card.images[faceIndex] ?? card.images[0];
+    return imageSet?.png ?? imageSet?.display ?? imageSet?.grid ?? imageSet?.thumb;
+};
+
+const isPngBytes = (bytes: Uint8Array): boolean =>
+    bytes.length >= 4 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47;
+
+const embedImageFromUrl = async (
+    pdfDoc: PDFDocument,
+    url: string,
+    cache: Map<string, PDFImage>
+): Promise<PDFImage | null> => {
+    const cached = cache.get(url);
+    if (cached) return cached;
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const embedded = isPngBytes(bytes)
+            ? await pdfDoc.embedPng(bytes)
+            : await pdfDoc.embedJpg(bytes);
+        cache.set(url, embedded);
+        return embedded;
+    } catch {
+        return null;
+    }
+};
+
+const drawCutGuides = (
+    page: PDFPage,
+    layout: GridLayout,
+    settings: PrintSettings,
+    slotsOnPage: number
+): void => {
+    if (!settings.cutGuidesEnabled || slotsOnPage === 0) return;
+
+    const { r, g, b } = hexToRgb(settings.guideColor);
+    const color = rgb(r, g, b);
+    const thickness = Math.max(0.25, settings.guideWidth * 0.5);
+
+    if (settings.guideStyle === "Grid") {
+        const pageW = mmToPt(layout.sheetWidthMm);
+        const pageH = mmToPt(layout.sheetHeightMm);
+
+        for (let c = 0; c < layout.cols; c++) {
+            const trimLeftMm = layout.originXMm + c * (layout.slotWidthMm + settings.gapSpacing) + layout.bleedMm;
+            const trimRightMm = trimLeftMm + layout.cardWidthMm;
+
+            page.drawLine({
+                start: { x: mmToPt(trimLeftMm), y: 0 },
+                end: { x: mmToPt(trimLeftMm), y: pageH },
+                thickness,
+                color,
+            });
+            page.drawLine({
+                start: { x: mmToPt(trimRightMm), y: 0 },
+                end: { x: mmToPt(trimRightMm), y: pageH },
+                thickness,
+                color,
+            });
+        }
+
+        for (let row = 0; row < layout.rows; row++) {
+            const trimTopMm = layout.originYMm + row * (layout.slotHeightMm + settings.gapSpacing) + layout.bleedMm;
+            const trimBottomMm = trimTopMm + layout.cardHeightMm;
+
+            const yTop = mmToPt(layout.sheetHeightMm - trimTopMm);
+            const yBottom = mmToPt(layout.sheetHeightMm - trimBottomMm);
+
+            page.drawLine({
+                start: { x: 0, y: yTop },
+                end: { x: pageW, y: yTop },
+                thickness,
+                color,
+            });
+            page.drawLine({
+                start: { x: 0, y: yBottom },
+                end: { x: pageW, y: yBottom },
+                thickness,
+                color,
+            });
+        }
+        return;
+    }
+
+    // Corner guides
+    const tickPt = mmToPt(3);
+    for (let idx = 0; idx < slotsOnPage; idx++) {
+        const col = idx % layout.cols;
+        const row = Math.floor(idx / layout.cols);
+
+        const trimLeftMm = layout.originXMm + col * (layout.slotWidthMm + settings.gapSpacing) + layout.bleedMm;
+        const trimTopMm = layout.originYMm + row * (layout.slotHeightMm + settings.gapSpacing) + layout.bleedMm;
+
+        const x1 = mmToPt(trimLeftMm);
+        const x2 = mmToPt(trimLeftMm + layout.cardWidthMm);
+        const yTop = mmToPt(layout.sheetHeightMm - trimTopMm);
+        const yBottom = mmToPt(layout.sheetHeightMm - (trimTopMm + layout.cardHeightMm));
+
+        // Top-left
+        page.drawLine({ start: { x: x1, y: yTop }, end: { x: x1 + tickPt, y: yTop }, thickness, color });
+        page.drawLine({ start: { x: x1, y: yTop }, end: { x: x1, y: yTop - tickPt }, thickness, color });
+        // Top-right
+        page.drawLine({ start: { x: x2, y: yTop }, end: { x: x2 - tickPt, y: yTop }, thickness, color });
+        page.drawLine({ start: { x: x2, y: yTop }, end: { x: x2, y: yTop - tickPt }, thickness, color });
+        // Bottom-left
+        page.drawLine({ start: { x: x1, y: yBottom }, end: { x: x1 + tickPt, y: yBottom }, thickness, color });
+        page.drawLine({ start: { x: x1, y: yBottom }, end: { x: x1, y: yBottom + tickPt }, thickness, color });
+        // Bottom-right
+        page.drawLine({ start: { x: x2, y: yBottom }, end: { x: x2 - tickPt, y: yBottom }, thickness, color });
+        page.drawLine({ start: { x: x2, y: yBottom }, end: { x: x2, y: yBottom + tickPt }, thickness, color });
+    }
+};
+
+export const exportDeckToPdf = async (
+    cardList: MtgCard[],
+    settings: PrintSettings
+): Promise<Uint8Array> => {
+    const pdfDoc = await PDFDocument.create();
+    const layout = calculateGridLayout(settings);
+    const imageCache = new Map<string, PDFImage>();
+
+    const frontSlots: PrintableSlot[] = [];
+    for (const card of cardList) {
+        const qty = Math.max(1, card.amount ?? 1);
+        const hasBackFace =
+            (Array.isArray(card.faces) && card.faces.length > 1) ||
+            (Array.isArray(card.images) && card.images.length > 1);
+
+        for (let i = 0; i < qty; i++) {
+            frontSlots.push({ card, faceIndex: 0 });
+            if (settings.mdfcHandling === "SideBySide" && !settings.includeBackSheet && hasBackFace) {
+                frontSlots.push({ card, faceIndex: 1 });
+            }
+        }
+    }
+
+    const frontPages: PrintableSlot[][] = [];
+    for (let i = 0; i < frontSlots.length; i += layout.cardsPerPage) {
+        frontPages.push(frontSlots.slice(i, i + layout.cardsPerPage));
+    }
+
+    const renderPage = async (slots: PrintableSlot[], mirrorColumns: boolean): Promise<void> => {
+        const page = pdfDoc.addPage([mmToPt(layout.sheetWidthMm), mmToPt(layout.sheetHeightMm)]);
+        const drawBlackBacking =
+            settings.blackCornersEnabled ||
+            (settings.bleedEnabled && settings.bleedStyle === "Black");
+        const fillFullSlot = settings.bleedEnabled && settings.bleedStyle === "Pre-bleeded";
+
+        for (let idx = 0; idx < slots.length; idx++) {
+            const slot = slots[idx];
+            const rawCol = idx % layout.cols;
+            const col = mirrorColumns ? layout.cols - 1 - rawCol : rawCol;
+            const row = Math.floor(idx / layout.cols);
+
+            const slotXMm = layout.originXMm + col * (layout.slotWidthMm + settings.gapSpacing);
+            const slotYMm = layout.originYMm + row * (layout.slotHeightMm + settings.gapSpacing);
+
+            if (drawBlackBacking) {
+                page.drawRectangle({
+                    x: mmToPt(slotXMm),
+                    y: mmToPt(layout.sheetHeightMm - slotYMm - layout.slotHeightMm),
+                    width: mmToPt(layout.slotWidthMm),
+                    height: mmToPt(layout.slotHeightMm),
+                    color: rgb(0, 0, 0),
+                });
+            }
+
+            const imageUrl = getCardImageUrl(slot.card, slot.faceIndex);
+            if (imageUrl) {
+                const embedded = await embedImageFromUrl(pdfDoc, imageUrl, imageCache);
+                if (embedded) {
+                    const imgXMm = fillFullSlot ? slotXMm : slotXMm + layout.bleedMm;
+                    const imgYMm = fillFullSlot ? slotYMm : slotYMm + layout.bleedMm;
+                    const imgWMm = fillFullSlot ? layout.slotWidthMm : layout.cardWidthMm;
+                    const imgHMm = fillFullSlot ? layout.slotHeightMm : layout.cardHeightMm;
+
+                    page.drawImage(embedded, {
+                        x: mmToPt(imgXMm),
+                        y: mmToPt(layout.sheetHeightMm - imgYMm - imgHMm),
+                        width: mmToPt(imgWMm),
+                        height: mmToPt(imgHMm),
+                    });
+                }
+            }
+        }
+
+        drawCutGuides(page, layout, settings, slots.length);
+    };
+
+    if (!settings.includeBackSheet) {
+        for (const pageSlots of frontPages) {
+            await renderPage(pageSlots, false);
+        }
+    } else if (settings.backSheetOrder === "Interleaved") {
+        for (const pageSlots of frontPages) {
+            await renderPage(pageSlots, false);
+            const backSlots = pageSlots.map((s) => ({ card: s.card, faceIndex: 1 }));
+            await renderPage(
+                settings.reverseBackOrder ? [...backSlots].reverse() : backSlots,
+                true
+            );
+        }
+    } else {
+        for (const pageSlots of frontPages) {
+            await renderPage(pageSlots, false);
+        }
+        const orderedBackPages = settings.reverseBackOrder ? [...frontPages].reverse() : frontPages;
+        for (const pageSlots of orderedBackPages) {
+            const backSlots = pageSlots.map((s) => ({ card: s.card, faceIndex: 1 }));
+            await renderPage(
+                settings.reverseBackOrder ? [...backSlots].reverse() : backSlots,
+                true
+            );
+        }
+    }
+
+    return pdfDoc.save();
+};
+
+export const downloadPdf = (bytes: Uint8Array, filename = "mtg-proxies.pdf"): void => {
+    const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+};
