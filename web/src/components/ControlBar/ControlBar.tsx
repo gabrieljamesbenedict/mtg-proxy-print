@@ -1,5 +1,6 @@
 import type { MtgCard } from "../../model";
 import { defaultPrintSettings } from "../../model";
+import type { ExportProgress } from "../../service";
 import styles from "./ControlBar.module.css";
 
 import DeckImport from "../DeckImport";
@@ -14,6 +15,7 @@ interface ControlBarProps {
     onSettingsChange: (settings: PrintSettingsValue) => void;
     onImport: (decklist: string) => void;
     onExport?: () => void;
+    exportProgress?: ExportProgress | null;
     onClear: () => void;
     removeCard: (id: string) => void;
     updateCardAmountByDelta: (id: string, delta: number) => void;
@@ -27,6 +29,7 @@ const ControlBar = ({
     onSettingsChange,
     onImport,
     onExport,
+    exportProgress,
     onClear,
     removeCard,
     updateCardAmountByDelta,
@@ -44,6 +47,7 @@ const ControlBar = ({
                 printSettings={printSettings}
                 onSettingsChange={onSettingsChange}
                 onExport={onExport}
+                exportProgress={exportProgress}
                 onPreview={onPreview}
             />
         </section>

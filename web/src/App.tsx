@@ -3,9 +3,8 @@ import { Header, ControlBar, CardDisplay, Toast, useToast } from "./components";
 import styles from "./App.module.css";
 
 import type { MtgCard, PrintSettings } from "./model";
-import { usePrintSettings, useCardList, useDeckImport, useModal } from "./hooks";
+import { usePrintSettings, useCardList, useDeckImport, useModal, usePdfExport } from "./hooks";
 import { SearchCardModal } from "./components/Modal";
-import { downloadPdf, exportDeckToPdf } from "./service";
 
 const App = () => {
     const {
@@ -26,23 +25,8 @@ const App = () => {
         await importDecklist(input);
     };
 
-    const onExport = async () => {
-        if (cardList.length === 0) {
-            showToast("Add cards to your deck before exporting", { type: "warning" });
-            return;
-        }
-
-        const toastId = showToast("Generating PDF...", { type: "info", persistent: true });
-        try {
-            const pdfBytes = await exportDeckToPdf(cardList, printSettings);
-            downloadPdf(pdfBytes, "mtg-proxies.pdf");
-            dismissToast(toastId);
-            showToast("Export to PDF completed", { type: "success" });
-        } catch (error) {
-            dismissToast(toastId);
-            showToast("Export to PDF failed", { type: "error" });
-        }
-    };
+    const { progress: exportProgress, exportPdf } = usePdfExport(showToast);
+    const onExport = () => exportPdf(cardList, printSettings);
 
     const handleAddSearchedCard = (card: MtgCard) => {
         addCard(card);
@@ -79,6 +63,7 @@ const App = () => {
                         onSettingsChange={onSettingsChange}
                         onImport={onImport}
                         onExport={onExport}
+                        exportProgress={exportProgress}
                         onClear={onClear}
                         removeCard={removeCard}
                         updateCardAmountByDelta={updateCardAmountByDelta}
