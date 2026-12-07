@@ -204,9 +204,19 @@ const drawCutGuides = (
     }
 };
 
+export type ExportProgress = {
+    percent: number;
+    phase: "rendering" | "saving";
+    page: number;
+    totalPages: number;
+};
+
+const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 export const exportDeckToPdf = async (
     cardList: MtgCard[],
-    settings: PrintSettings
+    settings: PrintSettings,
+    onProgress?: (progress: ExportProgress) => void
 ): Promise<Uint8Array> => {
     const pdfDoc = await PDFDocument.create();
     const layout = calculateGridLayout(settings);
@@ -231,7 +241,20 @@ export const exportDeckToPdf = async (
         frontPages.push(frontSlots.slice(i, i + layout.cardsPerPage));
     }
 
+    const totalPages = frontPages.length * (settings.includeBackSheet ? 2 : 1);
+    let donePages = 0;
+    const report = (phase: ExportProgress["phase"], percent: number) =>
+        onProgress?.({ percent: Math.round(percent), phase, page: donePages, totalPages });
+    report("rendering", 0);
+
     const renderPage = async (slots: PrintableSlot[], mirrorColumns: boolean): Promise<void> => {
+        await renderPageInner(slots, mirrorColumns);
+        donePages++;
+        report("rendering", (donePages / Math.max(1, totalPages)) * 95);
+        await yieldToUi();
+    };
+
+    const renderPageInner = async (slots: PrintableSlot[], mirrorColumns: boolean): Promise<void> => {
         const page = pdfDoc.addPage([mmToPt(layout.sheetWidthMm), mmToPt(layout.sheetHeightMm)]);
         const drawBlackBacking =
             settings.blackCornersEnabled ||
@@ -331,7 +354,11 @@ export const exportDeckToPdf = async (
         }
     }
 
-    return pdfDoc.save();
+    report("saving", 95);
+    await yieldToUi();
+    const bytes = await pdfDoc.save();
+    report("saving", 100);
+    return bytes;
 };
 
 export const downloadPdf = (bytes: Uint8Array, filename = "mtg-proxies.pdf"): void => {

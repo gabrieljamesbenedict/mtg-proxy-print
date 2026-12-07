@@ -24,4 +24,5 @@ export {
     hexToRgb,
     mmToPt,
     type GridLayout,
+    type ExportProgress,
 } from "./pdfExport";

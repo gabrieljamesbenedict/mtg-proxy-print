@@ -35,6 +35,15 @@ describe("calculateGridLayout", () => {
 });
 
 describe("exportDeckToPdf", () => {
+    it("reports monotonic progress ending at 100", async () => {
+        const card = { id: "x", name: "X", amount: 20, images: [{}] } as unknown as MtgCard;
+        const percents: number[] = [];
+        await exportDeckToPdf([card], defaultPrintSettings(), (p) => percents.push(p.percent));
+        expect(percents[0]).toBe(0);
+        expect(percents[percents.length - 1]).toBe(100);
+        expect(percents).toEqual([...percents].sort((a, b) => a - b));
+    });
+
     const sampleCard: MtgCard = {
         id: "bolt-1",
         name: "Lightning Bolt",
