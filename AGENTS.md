@@ -49,6 +49,8 @@ Defined in the root `package.json` under `workspaces`. Typical members include:
 
 Only for file inspection, editing, or git operations that are inherently directory-bound (e.g., `git log -- path/to/package`). Never for npm, yarn, pnpm, or other package-manager commands.
 
+Powershell doesnt use `&&`.
+
 ## Verification
 
 Before committing, confirm you ran package-manager commands from the repo root:
