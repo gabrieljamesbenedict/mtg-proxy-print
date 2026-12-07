@@ -20,6 +20,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, exportProgre
         pageOrientation,
         blackCornersEnabled,
         exportDpi,
+        imageQuality,
         includeBackSheet,
         backSheetOrder,
         reverseBackOrder,
@@ -344,6 +345,42 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, exportProgre
                             <option value={800}>800 DPI (Very High)</option>
                             <option value={1200}>1200 DPI (Max)</option>
                         </select>
+                    </div>
+                </div>
+
+                <div className={styles.printSettingsSettingsField}>
+                    <label className={styles.settingsFieldLabel}>Image Quality</label>
+                    <div className={styles.settingsFieldControls}>
+                        <div className={cn(styles.settingRow, styles.settingRowSegmented)}>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "highest"}
+                                onClick={() => setSetting("imageQuality", "highest")}
+                            >
+                                Highest
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "high"}
+                                onClick={() => setSetting("imageQuality", "high")}
+                            >
+                                High
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "medium"}
+                                onClick={() => setSetting("imageQuality", "medium")}
+                            >
+                                Medium
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "low"}
+                                onClick={() => setSetting("imageQuality", "low")}
+                            >
+                                Low
+                            </button>
+                        </div>
                     </div>
                 </div>
 
