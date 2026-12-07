@@ -90,26 +90,32 @@ const isPngBytes = (bytes: Uint8Array): boolean =>
     bytes[2] === 0x4e &&
     bytes[3] === 0x47;
 
-const embedImageFromUrl = async (
-    pdfDoc: PDFDocument,
-    url: string,
-    cache: Map<string, PDFImage>
-): Promise<PDFImage | null> => {
-    const cached = cache.get(url);
-    if (cached) return cached;
+const IMAGE_DOWNLOAD_CONCURRENCY = 4;
 
+const downloadImage = async (url: string): Promise<ArrayBuffer | null> => {
     try {
         const response = await fetch(url);
         if (!response.ok) return null;
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const embedded = isPngBytes(bytes)
-            ? await pdfDoc.embedPng(bytes)
-            : await pdfDoc.embedJpg(bytes);
-        cache.set(url, embedded);
-        return embedded;
+        return await response.arrayBuffer();
     } catch {
         return null;
     }
+};
+
+const boundedDownloads = async (
+    urls: string[],
+    concurrency: number
+): Promise<Map<string, ArrayBuffer | null>> => {
+    const results = new Map<string, ArrayBuffer | null>();
+    const queue = [...urls];
+    const workers = Array.from({ length: Math.max(1, concurrency) }, async () => {
+        while (queue.length > 0) {
+            const url = queue.shift()!;
+            results.set(url, await downloadImage(url));
+        }
+    });
+    await Promise.all(workers);
+    return results;
 };
 
 const drawCutGuides = (
@@ -204,7 +210,6 @@ export const exportDeckToPdf = async (
 ): Promise<Uint8Array> => {
     const pdfDoc = await PDFDocument.create();
     const layout = calculateGridLayout(settings);
-    const imageCache = new Map<string, PDFImage>();
 
     const frontSlots: PrintableSlot[] = [];
     for (const card of cardList) {
@@ -233,6 +238,15 @@ export const exportDeckToPdf = async (
             (settings.bleedEnabled && settings.bleedStyle === "Black");
         const fillFullSlot = settings.bleedEnabled && settings.bleedStyle === "Pre-bleeded";
 
+        const pageUrls = new Set<string>();
+        for (const slot of slots) {
+            const url = getCardImageUrl(slot.card, slot.faceIndex);
+            if (url) pageUrls.add(url);
+        }
+        const downloaded = await boundedDownloads([...pageUrls], IMAGE_DOWNLOAD_CONCURRENCY);
+        // Embed each unique URL once per page; duplicates reuse the embedded image.
+        const pageEmbedded = new Map<string, PDFImage | null>();
+
         for (let idx = 0; idx < slots.length; idx++) {
             const slot = slots[idx];
             const rawCol = idx % layout.cols;
@@ -254,7 +268,23 @@ export const exportDeckToPdf = async (
 
             const imageUrl = getCardImageUrl(slot.card, slot.faceIndex);
             if (imageUrl) {
-                const embedded = await embedImageFromUrl(pdfDoc, imageUrl, imageCache);
+                let embedded: PDFImage | null = null;
+                if (pageEmbedded.has(imageUrl)) {
+                    embedded = pageEmbedded.get(imageUrl) ?? null;
+                } else {
+                    const bytes = downloaded.get(imageUrl) ?? null;
+                    if (bytes) {
+                        try {
+                            embedded = isPngBytes(new Uint8Array(bytes))
+                                ? await pdfDoc.embedPng(bytes)
+                                : await pdfDoc.embedJpg(bytes);
+                        } catch {
+                            embedded = null;
+                        }
+                        downloaded.set(imageUrl, null);
+                    }
+                    pageEmbedded.set(imageUrl, embedded);
+                }
                 if (embedded) {
                     const imgXMm = fillFullSlot ? slotXMm : slotXMm + layout.bleedMm;
                     const imgYMm = fillFullSlot ? slotYMm : slotYMm + layout.bleedMm;
