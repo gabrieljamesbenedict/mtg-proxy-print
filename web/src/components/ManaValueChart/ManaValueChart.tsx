@@ -35,7 +35,6 @@ const ManaValueChart = ({ data, height = 175, barColor }: ManaValueChartProps) =
 
     // Relabel buckets as "0", "1", "2", ... up to the greatest CMC so the x-axis
     // shows equal-width category bars with ticks at every integer.
-    const maxCMC = Math.max(1, ...data.map((d, i) => i));
     const labeledData = data.map((d, i) => ({ ...d, label: String(i) }));
 
     return (

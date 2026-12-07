@@ -28,8 +28,6 @@ const ControlBar = ({
     onImport,
     onExport,
     onClear,
-    removeCard,
-    updateCardAmountByDelta,
     onPreview,
     onSearchCard,
 }: ControlBarProps) => {
