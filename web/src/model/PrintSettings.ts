@@ -9,6 +9,7 @@ export type PaperSize =
 export type PageOrientation = "Portrait" | "Landscape";
 export type Unit = "mm" | "in" | "px";
 export type ExportDpi = 300 | 600 | 800 | 1200;
+export type ImageQuality = "highest" | "high" | "medium" | "low";
 export type BleedStyle = "Black" | "Mirrored" | "Pre-bleeded";
 export type GuideStyle = "Corner" | "Grid";
 export type BackSheetOrder = "Interleaved" | "Grouped";
@@ -19,6 +20,7 @@ export interface PrintSettings {
     pageOrientation: PageOrientation;
     blackCornersEnabled: boolean;
     exportDpi: ExportDpi;
+    imageQuality: ImageQuality;
     includeBackSheet: boolean;
     backSheetOrder: BackSheetOrder;
     reverseBackOrder: boolean;
@@ -86,6 +88,7 @@ export const defaultPrintSettings = (): PrintSettings => ({
     pageOrientation: "Portrait",
     blackCornersEnabled: false,
     exportDpi: 300,
+    imageQuality: "highest",
     includeBackSheet: false,
     backSheetOrder: "Interleaved",
     reverseBackOrder: false,
@@ -116,7 +119,7 @@ export const loadPrintSettings = (): PrintSettings | null => {
     try {
         const raw = sessionStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
-        return JSON.parse(raw) as PrintSettings;
+        return { ...defaultPrintSettings(), ...(JSON.parse(raw) as Partial<PrintSettings>) };
     } catch (error) {
         console.warn("Failed to load print settings from sessionStorage:", error);
         return null;
