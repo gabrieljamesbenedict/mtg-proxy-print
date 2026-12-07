@@ -1,6 +1,7 @@
 import type { PaperSize, ExportDpi } from "../../model";
 import { defaultPrintSettings, paperSizeDimensions } from "../../model";
 import { cn } from "../../utils";
+import type { ExportProgress } from "../../service";
 import styles from "./PrintSettings.module.css";
 
 type PrintSettingsValue = ReturnType<typeof defaultPrintSettings>;
@@ -9,15 +10,17 @@ interface PrintSettingsProps {
     printSettings: PrintSettingsValue;
     onSettingsChange: (settings: PrintSettingsValue) => void;
     onExport?: () => void;
+    exportProgress?: ExportProgress | null;
     onPreview?: () => void;
 }
 
-const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }: PrintSettingsProps) => {
+const PrintSettings = ({ printSettings, onSettingsChange, onExport, exportProgress, onPreview }: PrintSettingsProps) => {
     const {
         paperSize,
         pageOrientation,
         blackCornersEnabled,
         exportDpi,
+        imageQuality,
         includeBackSheet,
         backSheetOrder,
         reverseBackOrder,
@@ -346,6 +349,42 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                 </div>
 
                 <div className={styles.printSettingsSettingsField}>
+                    <label className={styles.settingsFieldLabel}>Image Quality</label>
+                    <div className={styles.settingsFieldControls}>
+                        <div className={cn(styles.settingRow, styles.settingRowSegmented)}>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "highest"}
+                                onClick={() => setSetting("imageQuality", "highest")}
+                            >
+                                Highest
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "high"}
+                                onClick={() => setSetting("imageQuality", "high")}
+                            >
+                                High
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "medium"}
+                                onClick={() => setSetting("imageQuality", "medium")}
+                            >
+                                Medium
+                            </button>
+                            <button
+                                type="button"
+                                data-active={imageQuality === "low"}
+                                onClick={() => setSetting("imageQuality", "low")}
+                            >
+                                Low
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className={styles.printSettingsSettingsField}>
                     <label className={styles.settingsFieldLabel}>Include Back Sheet</label>
                     <div className={styles.settingsFieldControls}>
                         <div className={styles.settingRow}>
@@ -418,6 +457,7 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                     <button
                         className={styles.button}
                         type="button"
+                        disabled={!!exportProgress}
                         onClick={onPreview}
                     >
                         Preview
@@ -425,11 +465,34 @@ const PrintSettings = ({ printSettings, onSettingsChange, onExport, onPreview }:
                 )}
                 {onExport && (
                     <button
-                        className={cn(styles.button, styles.buttonPrimary)}
+                        className={cn(
+                            styles.button,
+                            styles.buttonPrimary,
+                            exportProgress && styles.buttonBusy
+                        )}
                         type="button"
                         onClick={onExport}
+                        disabled={!!exportProgress}
+                        aria-busy={!!exportProgress}
+                        style={
+                            exportProgress
+                                ? ({ "--progress": String(exportProgress.percent / 100) } as React.CSSProperties)
+                                : undefined
+                        }
                     >
-                        Export to PDF
+                        {exportProgress ? (
+                            <>
+                                <span className={styles.buttonFill} aria-hidden="true" />
+                                <span className={styles.buttonLabel} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={exportProgress.percent}>
+                                    <span className={styles.spinner} aria-hidden="true" />
+                                    {exportProgress.phase === "saving"
+                                        ? "Saving…"
+                                        : `Exporting… ${exportProgress.percent}%`}
+                                </span>
+                            </>
+                        ) : (
+                            "Export to PDF"
+                        )}
                     </button>
                 )}
             </div>

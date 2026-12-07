@@ -1,5 +1,5 @@
 import { PDFDocument, rgb, type PDFImage, type PDFPage } from "pdf-lib";
-import { paperSizeDimensions, type MtgCard, type PrintSettings } from "../model";
+import { paperSizeDimensions, type ImageQuality, type MtgCard, type PrintSettings } from "../model";
 
 export interface GridLayout {
     sheetWidthMm: number;
@@ -78,9 +78,23 @@ export const calculateGridLayout = (settings: PrintSettings): GridLayout => {
     };
 };
 
-const getCardImageUrl = (card: MtgCard, faceIndex: number): string | undefined => {
+export const getCardImageUrl = (
+    card: MtgCard,
+    faceIndex: number,
+    quality: ImageQuality = "highest"
+): string | undefined => {
     const imageSet = card.images[faceIndex] ?? card.images[0];
-    return imageSet?.png ?? imageSet?.display ?? imageSet?.grid ?? imageSet?.thumb;
+    switch (quality) {
+        case "high":
+            return imageSet?.display ?? imageSet?.png ?? imageSet?.grid ?? imageSet?.thumb;
+        case "medium":
+            return imageSet?.grid ?? imageSet?.display ?? imageSet?.thumb ?? imageSet?.png;
+        case "low":
+            return imageSet?.thumb ?? imageSet?.grid ?? imageSet?.display ?? imageSet?.png;
+        case "highest":
+        default:
+            return imageSet?.png ?? imageSet?.display ?? imageSet?.grid ?? imageSet?.thumb;
+    }
 };
 
 const isPngBytes = (bytes: Uint8Array): boolean =>
@@ -90,7 +104,30 @@ const isPngBytes = (bytes: Uint8Array): boolean =>
     bytes[2] === 0x4e &&
     bytes[3] === 0x47;
 
-const IMAGE_DOWNLOAD_CONCURRENCY = 4;
+export const computeDownloadConcurrency = (
+    hardwareConcurrency?: number,
+    deviceMemory?: number
+): number => {
+    const nav =
+        typeof navigator !== "undefined"
+            ? (navigator as Navigator & { deviceMemory?: number })
+            : undefined;
+
+    const rawCores = hardwareConcurrency ?? nav?.hardwareConcurrency;
+    const cores =
+        typeof rawCores === "number" && Number.isFinite(rawCores) && rawCores > 0
+            ? rawCores
+            : 4;
+
+    const rawMemory = deviceMemory ?? nav?.deviceMemory;
+    const memoryGb =
+        typeof rawMemory === "number" && Number.isFinite(rawMemory) && rawMemory > 0
+            ? rawMemory
+            : 4;
+
+    const memoryCap = memoryGb <= 2 ? 2 : memoryGb <= 4 ? 4 : 8;
+    return Math.max(2, Math.min(Math.floor(cores), memoryCap));
+};
 
 const downloadImage = async (url: string): Promise<ArrayBuffer | null> => {
     try {
@@ -204,12 +241,23 @@ const drawCutGuides = (
     }
 };
 
+export type ExportProgress = {
+    percent: number;
+    phase: "rendering" | "saving";
+    page: number;
+    totalPages: number;
+};
+
+const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 export const exportDeckToPdf = async (
     cardList: MtgCard[],
-    settings: PrintSettings
+    settings: PrintSettings,
+    onProgress?: (progress: ExportProgress) => void
 ): Promise<Uint8Array> => {
     const pdfDoc = await PDFDocument.create();
     const layout = calculateGridLayout(settings);
+    const downloadConcurrency = computeDownloadConcurrency();
 
     const frontSlots: PrintableSlot[] = [];
     for (const card of cardList) {
@@ -231,7 +279,20 @@ export const exportDeckToPdf = async (
         frontPages.push(frontSlots.slice(i, i + layout.cardsPerPage));
     }
 
+    const totalPages = frontPages.length * (settings.includeBackSheet ? 2 : 1);
+    let donePages = 0;
+    const report = (phase: ExportProgress["phase"], percent: number) =>
+        onProgress?.({ percent: Math.round(percent), phase, page: donePages, totalPages });
+    report("rendering", 0);
+
     const renderPage = async (slots: PrintableSlot[], mirrorColumns: boolean): Promise<void> => {
+        await renderPageInner(slots, mirrorColumns);
+        donePages++;
+        report("rendering", (donePages / Math.max(1, totalPages)) * 95);
+        await yieldToUi();
+    };
+
+    const renderPageInner = async (slots: PrintableSlot[], mirrorColumns: boolean): Promise<void> => {
         const page = pdfDoc.addPage([mmToPt(layout.sheetWidthMm), mmToPt(layout.sheetHeightMm)]);
         const drawBlackBacking =
             settings.blackCornersEnabled ||
@@ -240,10 +301,10 @@ export const exportDeckToPdf = async (
 
         const pageUrls = new Set<string>();
         for (const slot of slots) {
-            const url = getCardImageUrl(slot.card, slot.faceIndex);
+            const url = getCardImageUrl(slot.card, slot.faceIndex, settings.imageQuality);
             if (url) pageUrls.add(url);
         }
-        const downloaded = await boundedDownloads([...pageUrls], IMAGE_DOWNLOAD_CONCURRENCY);
+        const downloaded = await boundedDownloads([...pageUrls], downloadConcurrency);
         // Embed each unique URL once per page; duplicates reuse the embedded image.
         const pageEmbedded = new Map<string, PDFImage | null>();
 
@@ -266,7 +327,7 @@ export const exportDeckToPdf = async (
                 });
             }
 
-            const imageUrl = getCardImageUrl(slot.card, slot.faceIndex);
+            const imageUrl = getCardImageUrl(slot.card, slot.faceIndex, settings.imageQuality);
             if (imageUrl) {
                 let embedded: PDFImage | null = null;
                 if (pageEmbedded.has(imageUrl)) {
@@ -331,7 +392,11 @@ export const exportDeckToPdf = async (
         }
     }
 
-    return pdfDoc.save();
+    report("saving", 95);
+    await yieldToUi();
+    const bytes = await pdfDoc.save();
+    report("saving", 100);
+    return bytes;
 };
 
 export const downloadPdf = (bytes: Uint8Array, filename = "mtg-proxies.pdf"): void => {
