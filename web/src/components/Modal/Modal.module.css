@@ -23,3 +23,20 @@
     overflow-y: auto;
     outline: none;
 }
+
+@media (max-width: 48rem) {
+    .modal-overlay {
+        padding: 0;
+        align-items: stretch;
+        justify-content: stretch;
+    }
+
+    .modal-container {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: none;
+    }
+}

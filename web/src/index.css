@@ -13,6 +13,8 @@ body {
   background-color: var(--color-neutral-100);
   color: var(--color-neutral-900);
   font-family: var(--font-family-sans);
+  min-height: 100dvh;
+  overflow-x: clip;
 }
 
 a {

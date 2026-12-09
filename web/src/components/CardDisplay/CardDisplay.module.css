@@ -237,3 +237,47 @@
         }
     }
 }
+
+@media (max-width: 64rem) {
+    .root-container .cardbox-grid {
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        grid-auto-rows: auto;
+
+        .cardbox-grid__card-item {
+            width: 100%;
+            max-width: none;
+        }
+    }
+}
+
+@media (max-width: 48rem) {
+    .root-container .cardbox-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: auto;
+        gap: 0.5rem;
+
+        .cardbox-grid__card-item--input {
+            padding: 0.75rem;
+            font-size: 0.85rem;
+        }
+    }
+}
+
+@media (max-width: 32rem) {
+    .root-container .cardbox-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+}
+
+@media (hover: none) {
+    .root-container .cardbox-grid .cardbox-grid__card-item {
+        &:hover {
+            transform: none;
+        }
+
+        .cardbox-grid__card-controls {
+            display: none;
+        }
+    }
+}

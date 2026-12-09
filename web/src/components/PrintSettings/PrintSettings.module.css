@@ -526,3 +526,47 @@
         transform: rotate(360deg);
     }
 }
+
+@media (max-width: 48rem) {
+    .print-settings {
+        height: auto;
+        overflow: visible;
+
+        .print-settings__settings-form {
+            overflow: visible;
+            max-height: none;
+            padding-right: 0;
+
+            .print-settings__settings-field {
+                .setting-row {
+                    flex-wrap: wrap;
+                }
+
+                .setting-row--segmented button {
+                    min-height: 2.5rem;
+                }
+
+                select,
+                input {
+                    font-size: 16px;
+                    min-height: 2.5rem;
+                }
+
+                input[type="color"] {
+                    min-height: 2.25rem;
+                    width: 2.25rem;
+                    height: 2.25rem;
+                }
+
+                .integer-picker button {
+                    min-height: 2.5rem;
+                    padding: 0.25rem 0.75rem;
+                }
+            }
+        }
+
+        .print-settings__actions .button {
+            min-height: 2.75rem;
+        }
+    }
+}

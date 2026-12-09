@@ -107,8 +107,28 @@
     }
 }
 
+@media (max-width: 48rem) {
+    .deck-import {
+        height: auto;
+        overflow: visible;
+
+        .deck-import__textarea {
+            min-height: 9rem;
+            font-size: 16px;
+        }
+
+        .deck-import__actions {
+            flex-wrap: wrap;
+        }
+    }
+
+    .button {
+        min-height: 2.5rem;
+    }
+}
+
 @media (max-width: 32rem) {
-    .deck-import__actions {
+    .deck-import .deck-import__actions {
         flex-direction: column;
     }
 }

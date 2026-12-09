@@ -245,3 +245,32 @@
         }
     }
 }
+
+@media (max-width: 64rem) {
+    .deck-statistics {
+        height: auto;
+        overflow: visible;
+
+        .deck-statistics__body {
+            overflow: visible;
+            padding-right: 0;
+        }
+    }
+}
+
+@media (max-width: 36rem) {
+    .deck-statistics {
+        .colors-wrapper .color-legend {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem 0.5rem;
+        }
+
+        .print-banner {
+            flex-wrap: wrap;
+
+            .print-text {
+                white-space: normal;
+            }
+        }
+    }
+}

@@ -76,6 +76,7 @@ const SearchCardModal = ({
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [cardQuantities, setCardQuantities] = useState<Record<string, number>>({});
+    const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const abortRef = useRef<AbortController | null>(null);
@@ -83,6 +84,12 @@ const SearchCardModal = ({
     const hasActiveCriteria = Boolean(
         query.trim() || selectedType || selectedManaValue !== null || selectedColors.length > 0
     );
+
+    const activeFilterCount =
+        (selectedColors.length > 0 ? 1 : 0) +
+        (selectedType ? 1 : 0) +
+        (selectedManaValue !== null ? 1 : 0) +
+        (sortBy !== "name" || sortDir !== "asc" ? 1 : 0);
 
     const inDeckCounts = useMemo(() => {
         const counts = new Map<string, number>();
@@ -108,6 +115,7 @@ const SearchCardModal = ({
         setIsLoadingMore(false);
         setError(null);
         setCardQuantities((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+        setIsFiltersOpen(false);
     }, []);
 
     const adjustCardQuantity = useCallback((cardId: string, delta: number) => {
@@ -258,37 +266,51 @@ const SearchCardModal = ({
 
             <form className={styles.searchModalControls} onSubmit={handleSubmit}>
                 <div className={styles.searchModalSearchRow}>
-                    <span className={styles.searchModalSearchIcon} aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                    </span>
-                    <input
-                        id="search-card-input"
-                        className={styles.searchModalInput}
-                        type="text"
-                        placeholder="Search by card name (e.g. Lightning Bolt)..."
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        autoFocus
-                    />
-                    {query && (
-                        <button
-                            type="button"
-                            className={styles.searchModalClearInput}
-                            onClick={() => setQuery("")}
-                            aria-label="Clear search query"
-                        >
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <line x1="18" y1="6" x2="6" y2="18" />
-                                <line x1="6" y1="6" x2="18" y2="18" />
+                    <div className={styles.searchModalSearchInputWrap}>
+                        <span className={styles.searchModalSearchIcon} aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
                             </svg>
-                        </button>
-                    )}
+                        </span>
+                        <input
+                            id="search-card-input"
+                            className={styles.searchModalInput}
+                            type="text"
+                            placeholder="Search by card name (e.g. Lightning Bolt)..."
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            autoFocus
+                        />
+                        {query && (
+                            <button
+                                type="button"
+                                className={styles.searchModalClearInput}
+                                onClick={() => setQuery("")}
+                                aria-label="Clear search query"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        )}
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.searchModalFilterToggle}
+                        aria-expanded={isFiltersOpen}
+                        data-active={isFiltersOpen || activeFilterCount > 0}
+                        onClick={() => setIsFiltersOpen((prev) => !prev)}
+                    >
+                        <span>Filters</span>
+                        {activeFilterCount > 0 && (
+                            <span className={styles.searchModalFilterBadge}>{activeFilterCount}</span>
+                        )}
+                    </button>
                 </div>
 
-                <div className={styles.searchModalFiltersRow}>
+                <div className={styles.searchModalFiltersRow} data-open={isFiltersOpen}>
                     <div className={styles.filterGroup}>
                         <span className={styles.filterGroupLabel}>Color</span>
                         <div className={styles.colorPills} role="group" aria-label="Filter by color">

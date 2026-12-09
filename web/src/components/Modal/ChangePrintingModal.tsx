@@ -45,12 +45,18 @@ const ChangePrintingModal = ({
     const [isLoading, setIsLoading] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const abortRef = useRef<AbortController | null>(null);
 
     const cardName = card?.name ?? "";
     const hasActiveFilters = Boolean(setQuery.trim() || rarity || fullArtOnly);
+    const activeFilterCount =
+        (setQuery.trim() ? 1 : 0) +
+        (rarity ? 1 : 0) +
+        (fullArtOnly ? 1 : 0) +
+        (sortBy !== "released" || sortDir !== "desc" ? 1 : 0);
 
     const resetState = useCallback(() => {
         setSetQuery("");
@@ -65,6 +71,7 @@ const ChangePrintingModal = ({
         setIsLoading(false);
         setIsLoadingMore(false);
         setError(null);
+        setIsFiltersOpen(false);
     }, []);
 
     const executeSearch = useCallback(
@@ -178,7 +185,35 @@ const ChangePrintingModal = ({
                 </button>
             </div>
 
-            <div className={styles.printingModalControls}>
+            <div className={styles.printingModalMobileBar}>
+                <button
+                    type="button"
+                    className={styles.printingModalFilterToggle}
+                    aria-expanded={isFiltersOpen}
+                    data-active={isFiltersOpen || activeFilterCount > 0}
+                    onClick={() => setIsFiltersOpen((prev) => !prev)}
+                >
+                    <span>Filters &amp; Sort</span>
+                    {activeFilterCount > 0 && (
+                        <span className={styles.printingModalFilterBadge}>{activeFilterCount}</span>
+                    )}
+                </button>
+                {hasActiveFilters && (
+                    <button
+                        type="button"
+                        className={styles.resetButton}
+                        onClick={() => {
+                            setSetQuery("");
+                            setRarity("");
+                            setFullArtOnly(false);
+                        }}
+                    >
+                        Reset
+                    </button>
+                )}
+            </div>
+
+            <div className={styles.printingModalControls} data-open={isFiltersOpen}>
                 <div className={styles.filterGroup}>
                     <label className={styles.filterGroupLabel} htmlFor="printing-filter-set">
                         Set

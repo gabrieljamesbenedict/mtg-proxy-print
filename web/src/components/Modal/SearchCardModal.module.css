@@ -69,7 +69,14 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            position: relative;
+
+            .search-modal__search-input-wrap {
+                position: relative;
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                align-items: center;
+            }
 
             .search-modal__search-icon {
                 position: absolute;
@@ -119,11 +126,48 @@
                     color: var(--color-neutral-900);
                 }
             }
+
+            .search-modal__filter-toggle {
+                display: none;
+                align-items: center;
+                gap: 0.35rem;
+                min-height: 2.5rem;
+                padding: 0.45rem 0.75rem;
+                border: 1px solid var(--color-neutral-200);
+                border-radius: 6px;
+                background-color: var(--color-neutral-100);
+                color: var(--color-neutral-800);
+                font-size: 0.85rem;
+                font-weight: 600;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: background-color 100ms, border-color 100ms, color 100ms;
+
+                &[data-active="true"] {
+                    background-color: var(--color-primary-50);
+                    border-color: var(--color-primary-300);
+                    color: var(--color-primary-800);
+                }
+            }
+
+            .search-modal__filter-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 1.15rem;
+                height: 1.15rem;
+                padding: 0 0.3rem;
+                border-radius: 999px;
+                background-color: var(--color-primary-500);
+                color: var(--color-neutral-50);
+                font-size: 0.7rem;
+                font-weight: 700;
+            }
         }
 
         .search-modal__filters-row {
             display: flex;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.6rem;
 
@@ -569,7 +613,91 @@
 
 @media (max-width: 48rem) {
     .search-modal {
-        width: 94vw;
-        height: 82vh;
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+
+        .search-modal__header {
+            padding: 0.85rem 1rem;
+        }
+
+        .search-modal__controls {
+            padding: 0.75rem 1rem;
+
+            .search-modal__search-row {
+                .search-modal__input {
+                    font-size: 16px;
+                }
+
+                .search-modal__filter-toggle {
+                    display: inline-flex;
+                }
+            }
+
+            .search-modal__filters-row {
+                display: none;
+                flex-wrap: wrap;
+                gap: 0.65rem;
+
+                &[data-open="true"] {
+                    display: flex;
+                }
+
+                .filter-group {
+                    flex-wrap: wrap;
+
+                    .filter-group__select {
+                        font-size: 16px;
+                        min-height: 2.25rem;
+                    }
+                }
+
+                .color-pills .color-pill {
+                    width: 2rem;
+                    height: 2rem;
+                }
+
+                .integer-picker button,
+                .sort-direction button,
+                .reset-button {
+                    min-height: 2.25rem;
+                }
+            }
+        }
+
+        .search-modal__results {
+            padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+
+            .card-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.5rem;
+            }
+        }
+    }
+}
+
+@media (max-width: 32rem) {
+    .search-modal .search-modal__results .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (hover: none) {
+    .search-modal .search-modal__results .card-grid .card-item {
+        &:hover,
+        &:focus-within {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .card-item__actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-item__add-x button {
+            padding: 0.35rem 0.5rem;
+        }
     }
 }
